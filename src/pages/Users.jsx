@@ -1,245 +1,424 @@
 import { useState, useMemo } from "react";
 import { Icon, icons, StatusBadge } from "../components/Icon";
-import { TableCard, Table, Pagination, SearchInput, SegmentFilter, usePagination, Modal, DropdownMenu, useToast, Toast } from "../components/Table";
+import { MetricCard } from "../components/Card";
+import { DataTable } from "../components/DataTable";
+import { Button, PageHeader, SegmentFilter, Modal, DropdownMenu, useToast, Toast, Avatar } from "../components/UI";
 
-const grad = () => "from-slate-500 to-slate-700";
-const initials = (name) => name.split(" ").map(n => n[0]).join("").slice(0, 2);
-
-const USERS = [
-  { id: "USR-001", name: "Priya Sharma",   email: "priya@nimbus.io",   role: "Admin",  plan: "Pro Annual",  status: "active",    joined: "Jan 12, 2024", spend: 1820,  lastSeen: "2m ago" },
-  { id: "USR-002", name: "Daniel Cho",     email: "daniel@nimbus.io",  role: "Owner",  plan: "Team 12",     status: "active",    joined: "Feb 3, 2024",  spend: 14040, lastSeen: "15m ago" },
-  { id: "USR-003", name: "Amara Obi",      email: "amara@nimbus.io",   role: "Member", plan: "Starter",     status: "active",    joined: "Mar 18, 2024", spend: 267,   lastSeen: "1h ago" },
-  { id: "USR-004", name: "Lucas Meyer",    email: "lucas@nimbus.io",   role: "Member", plan: "Pro Monthly", status: "inactive",  joined: "Apr 7, 2024",  spend: 516,   lastSeen: "3d ago" },
-  { id: "USR-005", name: "Hana Kobayashi", email: "hana@nimbus.io",    role: "Member", plan: "Pro Monthly", status: "suspended", joined: "Apr 22, 2024", spend: 129,   lastSeen: "7d ago" },
-  { id: "USR-006", name: "Omar Haddad",    email: "omar@nimbus.io",    role: "Admin",  plan: "Team 5",      status: "active",    joined: "May 5, 2024",  spend: 5850,  lastSeen: "Just now" },
-  { id: "USR-007", name: "Sofia Rossi",    email: "sofia@nimbus.io",   role: "Member", plan: "Starter",     status: "active",    joined: "May 20, 2024", spend: 178,   lastSeen: "30m ago" },
-  { id: "USR-008", name: "Ravi Patel",     email: "ravi@nimbus.io",    role: "Member", plan: "Pro Annual",  status: "active",    joined: "Jun 8, 2024",  spend: 1299,  lastSeen: "2h ago" },
-  { id: "USR-009", name: "Nadia Ivanova",  email: "nadia@nimbus.io",   role: "Member", plan: "Starter",     status: "inactive",  joined: "Jun 30, 2024", spend: 89,    lastSeen: "5d ago" },
-  { id: "USR-010", name: "Carlos Lima",    email: "carlos@nimbus.io",  role: "Owner",  plan: "Team 8",      status: "active",    joined: "Jul 14, 2024", spend: 9360,  lastSeen: "5m ago" },
-  { id: "USR-011", name: "Mei Lin",        email: "mei@nimbus.io",     role: "Member", plan: "Pro Annual",  status: "active",    joined: "Jul 28, 2024", spend: 1299,  lastSeen: "1h ago" },
-  { id: "USR-012", name: "Ethan Brooks",   email: "ethan@nimbus.io",   role: "Admin",  plan: "Team 12",     status: "active",    joined: "Aug 1, 2024",  spend: 4680,  lastSeen: "10m ago" },
+const INITIAL_CUSTOMERS = [
+  { id: "CUS-001", name: "Priya Sharma",   email: "priya.sharma@gmail.com",  tier: "VIP",    category: "Electronics",   status: "active",    joined: "Jan 12, 2024", spend: 2820,  orders: 14, lastOrder: "2m ago" },
+  { id: "CUS-002", name: "Daniel Cho",     email: "daniel.cho@outlook.com",  tier: "VIP",    category: "Home & Office", status: "active",    joined: "Feb 3, 2024",  spend: 6440,  orders: 22, lastOrder: "18m ago" },
+  { id: "CUS-003", name: "Amara Obi",      email: "amara.obi@yahoo.com",     tier: "Repeat", category: "Home & Living", status: "active",    joined: "Mar 18, 2024", spend: 467,   orders: 4,  lastOrder: "1d ago" },
+  { id: "CUS-004", name: "Lucas Meyer",    email: "lucas.meyer@web.de",      tier: "Repeat", category: "Electronics",   status: "inactive",  joined: "Apr 7, 2024",  spend: 716,   orders: 3,  lastOrder: "19d ago" },
+  { id: "CUS-005", name: "Hana Kobayashi", email: "hana.k@icloud.com",       tier: "New",    category: "Accessories",   status: "suspended", joined: "Apr 22, 2024", spend: 165,   orders: 1,  lastOrder: "7d ago" },
+  { id: "CUS-006", name: "Omar Haddad",    email: "omar.haddad@gmail.com",   tier: "VIP",    category: "Apparel",       status: "active",    joined: "May 5, 2024",  spend: 3850,  orders: 16, lastOrder: "4h ago" },
+  { id: "CUS-007", name: "Sofia Rossi",    email: "sofia.rossi@libero.it",   tier: "Repeat", category: "Apparel",       status: "active",    joined: "May 20, 2024", spend: 578,   orders: 5,  lastOrder: "2d ago" },
+  { id: "CUS-008", name: "Ravi Patel",     email: "ravi.patel@gmail.com",    tier: "Repeat", category: "Electronics",   status: "active",    joined: "Jun 8, 2024",  spend: 1299,  orders: 6,  lastOrder: "5h ago" },
+  { id: "CUS-009", name: "Nadia Ivanova",  email: "nadia.i@proton.me",       tier: "New",    category: "Accessories",   status: "inactive",  joined: "Jun 30, 2024", spend: 89,    orders: 1,  lastOrder: "28d ago" },
+  { id: "CUS-010", name: "Carlos Lima",    email: "carlos.lima@uol.com.br",  tier: "VIP",    category: "Home & Office", status: "active",    joined: "Jul 14, 2024", spend: 4360,  orders: 18, lastOrder: "1h ago" },
+  { id: "CUS-011", name: "Mei Lin",        email: "mei.lin@gmail.com",       tier: "Repeat", category: "Apparel",       status: "active",    joined: "Jul 28, 2024", spend: 940,   orders: 7,  lastOrder: "1d ago" },
+  { id: "CUS-012", name: "Ethan Brooks",   email: "ethan.b@gmail.com",       tier: "VIP",    category: "Electronics",   status: "active",    joined: "Aug 1, 2024",  spend: 3680,  orders: 11, lastOrder: "10m ago" },
 ];
 
-const ROLE_STYLES = {
-  Admin:  "text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-500/20",
-  Owner:  "text-text-muted bg-bg-hover border-border-card",
-  Member: "text-text-muted bg-bg-hover border-border-card",
+const TIER_STYLES = {
+  VIP:    "text-blue-700 dark:text-blue-300 bg-blue-500/10 border-blue-500/25",
+  Repeat: "text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25",
+  New:    "text-text-muted bg-bg-hover border-border-card",
 };
 
 export default function Users() {
-  const [query, setQuery]           = useState("");
-  const [statusFilter, setStatus]   = useState("all");
-  const [roleFilter, setRole]       = useState("all");
-  const [selected, setSelected]     = useState([]);
-  const [editUser, setEditUser]     = useState(null);
-  const [inviteOpen, setInvite]     = useState(false);
-  const { toasts, show }            = useToast();
+  const [customers, setCustomers] = useState(INITIAL_CUSTOMERS);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatus] = useState("all");
+  const [tierFilter, setTier] = useState("all");
+  const [selected, setSelected] = useState([]);
+  const [detailCustomer, setDetailCustomer] = useState(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const [addForm, setAddForm] = useState({ name: "", email: "", tier: "New", category: "Electronics" });
+  const { toasts, show } = useToast();
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase();
-    return USERS.filter(u =>
-      (u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.id.toLowerCase().includes(q)) &&
-      (statusFilter === "all" || u.status === statusFilter) &&
-      (roleFilter === "all" || u.role === roleFilter)
+    return customers.filter(
+      (c) =>
+        (c.name.toLowerCase().includes(q) ||
+          c.email.toLowerCase().includes(q) ||
+          c.id.toLowerCase().includes(q) ||
+          c.category.toLowerCase().includes(q)) &&
+        (statusFilter === "all" || c.status === statusFilter) &&
+        (tierFilter === "all" || c.tier === tierFilter)
     );
-  }, [query, statusFilter, roleFilter]);
-
-  const { page, setPage, totalPages, paginated } = usePagination(filtered, 8);
+  }, [customers, query, statusFilter, tierFilter]);
 
   const statusOpts = [
-    { value: "all",       label: "All",       count: USERS.length },
-    { value: "active",    label: "Active",    count: USERS.filter(u => u.status === "active").length },
-    { value: "inactive",  label: "Inactive",  count: USERS.filter(u => u.status === "inactive").length },
-    { value: "suspended", label: "Suspended", count: USERS.filter(u => u.status === "suspended").length },
+    { value: "all",       label: "All",       count: customers.length },
+    { value: "active",    label: "Active",    count: customers.filter((u) => u.status === "active").length },
+    { value: "inactive",  label: "Dormant",   count: customers.filter((u) => u.status === "inactive").length },
+    { value: "suspended", label: "Flagged",   count: customers.filter((u) => u.status === "suspended").length },
   ];
 
-  const COLS = [
+  const handleToggleFlag = (c) => {
+    const nextStatus = c.status === "suspended" ? "active" : "suspended";
+    setCustomers((prev) => prev.map((x) => (x.id === c.id ? { ...x, status: nextStatus } : x)));
+    show(
+      `${c.name} ${nextStatus === "active" ? "restored" : "flagged for review"}`,
+      nextStatus === "active" ? "success" : "default"
+    );
+  };
+
+  const handleDeleteCustomer = (c) => {
+    setCustomers((prev) => prev.filter((x) => x.id !== c.id));
+    setSelected((prev) => prev.filter((id) => id !== c.id));
+    show(`${c.name} removed from directory`, "error");
+  };
+
+  const handleBulkDelete = () => {
+    const count = selected.length;
+    setCustomers((prev) => prev.filter((u) => !selected.includes(u.id)));
+    setSelected([]);
+    show(`${count} customers removed`, "error");
+  };
+
+  const handleAddCustomer = (e) => {
+    e.preventDefault();
+    if (!addForm.email.trim() || !addForm.name.trim()) return;
+    const newCustomer = {
+      id: `CUS-${String(customers.length + 1).padStart(3, "0")}`,
+      name: addForm.name.trim(),
+      email: addForm.email.trim(),
+      tier: addForm.tier,
+      category: addForm.category,
+      status: "active",
+      joined: "Aug 21, 2024",
+      spend: 0,
+      orders: 0,
+      lastOrder: "Just added",
+    };
+    setCustomers((prev) => [newCustomer, ...prev]);
+    setAddForm({ name: "", email: "", tier: "New", category: "Electronics" });
+    setAddOpen(false);
+    show(`Added customer ${newCustomer.name}!`, "success");
+  };
+
+  const cols = [
     {
-      key: "name", label: "User",
+      key: "name",
+      label: "Customer",
+      sortValue: (r) => r.name,
       render: (r) => (
         <div className="flex items-center gap-3">
-          <div className={`w-9 h-9 rounded-full bg-gradient-to-br ${grad(r.name)} flex items-center justify-center text-[11px] font-bold text-white shrink-0 ring-2 ring-bg-sidebar`}>
-            {initials(r.name)}
-          </div>
+          <Avatar name={r.name} size="md" />
           <div className="min-w-0">
             <p className="text-[13px] font-semibold text-text-main truncate">{r.name}</p>
             <p className="text-[11px] text-text-dim truncate">{r.email}</p>
           </div>
         </div>
-      )
+      ),
     },
     {
-      key: "role", label: "Role",
-      render: (r) => <span className={`inline-flex text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${ROLE_STYLES[r.role]}`}>{r.role}</span>
+      key: "tier",
+      label: "Loyalty Tier",
+      sortValue: (r) => r.tier,
+      render: (r) => (
+        <span className={`inline-flex text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${TIER_STYLES[r.tier]}`}>
+          {r.tier}
+        </span>
+      ),
     },
-    { key: "plan",    label: "Plan",     cellClassName: "text-text-sub text-[13px] hidden md:table-cell", className: "hidden md:table-cell" },
-    { key: "status",  label: "Status",   render: r => <StatusBadge status={r.status} /> },
-    { key: "joined",  label: "Joined",   cellClassName: "text-text-sub text-[12px] hidden lg:table-cell", className: "hidden lg:table-cell" },
     {
-      key: "spend", label: "Spend",
-      cellClassName: "font-mono font-semibold text-text-main text-[13px]",
-      render: r => `$${r.spend.toLocaleString()}`
+      key: "category",
+      label: "Top Category",
+      cellClassName: "text-text-sub text-[13px] hidden md:table-cell",
+      className: "hidden md:table-cell",
     },
-    { key: "lastSeen", label: "Last seen", cellClassName: "text-text-dim text-[12px] hidden xl:table-cell", className: "hidden xl:table-cell" },
     {
-      key: "_a", label: "", sortable: false,
+      key: "orders",
+      label: "Orders",
+      align: "right",
+      sortValue: (r) => r.orders,
+      cellClassName: "font-mono text-text-muted text-[13px] tabular-nums hidden lg:table-cell",
+      className: "hidden lg:table-cell",
+    },
+    {
+      key: "status",
+      label: "Status",
+      sortValue: (r) => r.status,
+      render: (r) => <StatusBadge status={r.status} />,
+    },
+    {
+      key: "spend",
+      label: "Lifetime Spend",
+      align: "right",
+      sortValue: (r) => r.spend,
+      cellClassName: "font-mono font-semibold text-text-main text-[13px] tabular-nums",
+      render: (r) => `$${r.spend.toLocaleString()}`,
+    },
+    {
+      key: "lastOrder",
+      label: "Last Order",
+      cellClassName: "text-text-dim text-[12px] hidden xl:table-cell",
+      className: "hidden xl:table-cell",
+    },
+    {
+      key: "_a",
+      label: "",
+      sortable: false,
+      hideable: false,
+      align: "right",
       render: (r) => (
         <DropdownMenu
           trigger={
-            <button className="w-7 h-7 flex items-center justify-center rounded-lg text-text-dim hover:text-text-main hover:bg-bg-hover transition-colors cursor-pointer">
+            <button
+              type="button"
+              aria-label={`Actions for ${r.name}`}
+              className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-text-dim hover:text-text-main hover:bg-bg-hover transition-colors cursor-pointer"
+            >
               <Icon path={icons.dotsV} className="w-4 h-4" />
             </button>
           }
           items={[
-            { label: "View profile", icon: icons.eye,    onClick: () => setEditUser(r) },
-            { label: "Edit user",    icon: icons.edit,   onClick: () => { setEditUser(r); show("Editing " + r.name, "default"); } },
-            { label: "Copy email",   icon: icons.copy,   onClick: () => show("Email copied!", "success") },
+            { label: "View customer", icon: icons.eye, onClick: () => setDetailCustomer(r) },
+            { label: "Copy email", icon: icons.copy, onClick: () => show(`Copied ${r.email}`, "success") },
             "---",
-            { label: r.status === "suspended" ? "Unsuspend" : "Suspend", icon: icons.shield, onClick: () => show(`${r.name} ${r.status === "suspended" ? "reactivated" : "suspended"}`, r.status === "suspended" ? "success" : "default") },
-            { label: "Delete user",  icon: icons.trash,  danger: true, onClick: () => show(`${r.name} deleted`, "error") },
+            {
+              label: r.status === "suspended" ? "Restore buyer" : "Flag account",
+              icon: icons.shield,
+              onClick: () => handleToggleFlag(r),
+            },
+            {
+              label: "Remove customer",
+              icon: icons.trash,
+              danger: true,
+              onClick: () => handleDeleteCustomer(r),
+            },
           ]}
         />
-      )
+      ),
     },
   ];
+
+  const vipCount = customers.filter((u) => u.tier === "VIP").length;
+  const dormantCount = customers.filter((u) => u.status === "inactive").length;
+  const flaggedCount = customers.filter((u) => u.status === "suspended").length;
 
   return (
     <div className="space-y-6">
       <Toast toasts={toasts} />
 
       {/* Header */}
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-[22px] font-bold font-display tracking-tight text-text-main">Users</h1>
-          <p className="text-[13px] text-text-sub mt-1">{USERS.length} total members across all plans</p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          {selected.length > 0 && (
-            <div className="flex items-center gap-2 bg-accent-light border border-accent-border rounded-xl px-3 py-2">
-              <span className="text-[12px] text-accent font-medium">{selected.length} selected</span>
-              <button onClick={() => show(`${selected.length} users deleted`, "error")} className="text-[12px] text-red-500 hover:underline">Delete</button>
-              <button onClick={() => setSelected([])} className="text-text-sub hover:text-text-main"><Icon path={icons.x} className="w-3.5 h-3.5" /></button>
-            </div>
-          )}
-          <button onClick={() => show("CSV exported!", "success")} className="inline-flex items-center gap-2 bg-bg-card border border-border-card text-text-muted text-[13px] font-medium px-4 py-2 rounded-xl hover:border-border-hover hover:text-text-main transition-all cursor-pointer">
-            <Icon path={icons.download} className="w-4 h-4" /> Export CSV
-          </button>
-          <button onClick={() => setInvite(true)} className="inline-flex items-center gap-2 bg-accent text-accent-foreground text-[13px] font-bold px-4 py-2 rounded-xl hover:bg-accent-hover transition-all cursor-pointer">
-            <Icon path={icons.userPlus} className="w-4 h-4" /> Invite User
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Shopper Directory"
+        title="Customers"
+        badge={`${customers.length} shoppers`}
+        subtitle="Track buyer loyalty tiers, lifetime order value, preferred categories, and checkout status."
+        actions={
+          <Button variant="primary" icon={icons.userPlus} onClick={() => setAddOpen(true)}>
+            Add Customer
+          </Button>
+        }
+      />
 
-      {/* Stats row */}
+      {/* Stats row using common MetricCard */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: "Total Members",  value: USERS.length,                                      color: "var(--text-main)", sub: "across all plans" },
-          { label: "Active Now",     value: USERS.filter(u => u.status === "active").length,    color: "var(--accent)", sub: "healthy growth" },
-          { label: "Inactive",       value: USERS.filter(u => u.status === "inactive").length,  color: "var(--text-muted)", sub: "need re-engagement" },
-          { label: "Suspended",      value: USERS.filter(u => u.status === "suspended").length, color: "var(--text-muted)", sub: "policy violations" },
-        ].map(s => (
-          <div key={s.label} className="bg-bg-card border border-border-card rounded-2xl px-5 py-4 hover:border-border-hover transition-all">
-            <p className="text-[11px] font-medium text-text-sub uppercase tracking-wider">{s.label}</p>
-            <p className="text-[28px] font-bold font-display mt-1" style={{ color: s.color }}>{s.value}</p>
-            <p className="text-[11px] text-text-dim mt-0.5">{s.sub}</p>
-          </div>
-        ))}
+        <MetricCard
+          label="Total Customers"
+          value={customers.length}
+          sub="registered storefronts"
+          icon={icons.users}
+          accent="var(--chart-1)"
+        />
+        <MetricCard
+          label="VIP Buyers"
+          value={vipCount}
+          sub="high lifetime value"
+          delta={6.4}
+          up={true}
+          icon={icons.award}
+          accent="var(--chart-3)"
+        />
+        <MetricCard
+          label="Dormant Shoppers"
+          value={dormantCount}
+          sub="eligible for win-back"
+          icon={icons.clock}
+          accent="var(--chart-5)"
+        />
+        <MetricCard
+          label="Flagged Accounts"
+          value={flaggedCount}
+          sub="chargeback review"
+          icon={icons.shield}
+          accent="#EF4444"
+          tone={flaggedCount > 0 ? "danger" : "default"}
+        />
       </div>
 
-      {/* Table */}
-      <TableCard
-        title="All Members"
-        subtitle={`Showing ${filtered.length} of ${USERS.length} users`}
-        toolbar={
+      {/* Common DataTable */}
+      <DataTable
+        title="All Customers"
+        subtitle={`Showing ${filtered.length} of ${customers.length} shoppers`}
+        icon={icons.users}
+        columns={cols}
+        data={filtered}
+        rowKey={(r) => r.id}
+        searchQuery={query}
+        onSearchChange={setQuery}
+        searchPlaceholder="Search name, email, category…"
+        filters={
           <>
-            <SearchInput value={query} onChange={v => { setQuery(v); setPage(1); }} placeholder="Search by name, email…" className="w-56" />
-            <select value={roleFilter} onChange={e => { setRole(e.target.value); setPage(1); }}
-              className="bg-bg-input border border-border-card rounded-xl px-3 py-2 text-[12px] text-text-muted outline-none focus:border-accent/40 transition-colors cursor-pointer">
-              <option value="all">All Roles</option>
-              <option value="Owner">Owner</option>
-              <option value="Admin">Admin</option>
-              <option value="Member">Member</option>
+            <select
+              value={tierFilter}
+              onChange={(e) => setTier(e.target.value)}
+              aria-label="Filter by loyalty tier"
+              className="bg-bg-input border border-border-card rounded-xl px-2.5 py-1.5 text-[11.5px] text-text-main outline-none focus:border-border-focus transition-colors cursor-pointer"
+            >
+              <option value="all">All Tiers</option>
+              <option value="VIP">VIP</option>
+              <option value="Repeat">Repeat</option>
+              <option value="New">New</option>
             </select>
-            <SegmentFilter options={statusOpts} value={statusFilter} onChange={v => { setStatus(v); setPage(1); }} />
+            <SegmentFilter options={statusOpts} value={statusFilter} onChange={setStatus} />
           </>
         }
-        footer={<Pagination page={page} totalPages={totalPages} total={filtered.length} pageSize={8} setPage={setPage} />}
-      >
-        <Table
-          columns={COLS}
-          data={paginated}
-          emptyText={`No users match "${query}"`}
-          selectable
-          selected={selected}
-          onSelect={setSelected}
-          onSelectAll={setSelected}
-          rowKey={r => r.id}
-          onRowClick={r => setEditUser(r)}
-        />
-      </TableCard>
+        selectable
+        selected={selected}
+        onSelect={setSelected}
+        onSelectAll={setSelected}
+        bulkActions={
+          <button
+            type="button"
+            onClick={handleBulkDelete}
+            className="text-[12px] font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer"
+          >
+            Remove selected
+          </button>
+        }
+        onRowClick={(r) => setDetailCustomer(r)}
+        emptyText={`No customers match "${query}"`}
+        onResetFilters={() => {
+          setQuery("");
+          setStatus("all");
+          setTier("all");
+        }}
+        initialPageSize={10}
+        pageSizeOptions={[10, 20, 30, 40, 50]}
+        exportFilename="nimbus-customers.csv"
+        onExport={(count) => show(`Exported ${count} customers to CSV`, "success")}
+      />
 
-      {/* User Detail / Edit Modal */}
-      <Modal open={!!editUser} onClose={() => setEditUser(null)} title="User Profile" size="md">
-        {editUser && (
+      {/* Customer Profile Modal */}
+      <Modal open={!!detailCustomer} onClose={() => setDetailCustomer(null)} title="Customer Profile" size="md">
+        {detailCustomer && (
           <div className="space-y-4">
             <div className="flex items-center gap-4 pb-4 border-b border-border-card">
-              <div className={`w-14 h-14 rounded-full bg-gradient-to-br ${grad(editUser.name)} flex items-center justify-center text-lg font-bold text-white`}>{initials(editUser.name)}</div>
+              <Avatar name={detailCustomer.name} size="xl" />
               <div>
-                <p className="text-[16px] font-bold text-text-main">{editUser.name}</p>
-                <p className="text-[13px] text-text-sub">{editUser.email}</p>
+                <p className="text-[16px] font-bold text-text-main">{detailCustomer.name}</p>
+                <p className="text-[13px] text-text-sub">{detailCustomer.email}</p>
                 <div className="flex items-center gap-2 mt-1.5">
-                  <span className={`inline-flex text-[11px] font-semibold px-2 py-0.5 rounded-full border ${ROLE_STYLES[editUser.role]}`}>{editUser.role}</span>
-                  <StatusBadge status={editUser.status} />
+                  <span className={`inline-flex text-[11px] font-semibold px-2 py-0.5 rounded-full border ${TIER_STYLES[detailCustomer.tier]}`}>
+                    {detailCustomer.tier}
+                  </span>
+                  <StatusBadge status={detailCustomer.status} />
                 </div>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { label: "User ID", value: editUser.id, mono: true },
-                { label: "Plan", value: editUser.plan },
-                { label: "Joined", value: editUser.joined },
-                { label: "Total Spend", value: `$${editUser.spend.toLocaleString()}`, mono: true },
-                { label: "Last Seen", value: editUser.lastSeen },
-                { label: "Status", value: <StatusBadge status={editUser.status} /> },
-              ].map(f => (
+                { label: "Customer ID", value: detailCustomer.id, mono: true },
+                { label: "Top Category", value: detailCustomer.category },
+                { label: "Joined", value: detailCustomer.joined },
+                { label: "Lifetime Spend", value: `$${detailCustomer.spend.toLocaleString()}`, mono: true },
+                { label: "Total Orders", value: `${detailCustomer.orders} orders`, mono: true },
+                { label: "Last Order", value: detailCustomer.lastOrder },
+              ].map((f) => (
                 <div key={f.label} className="bg-bg-input rounded-xl p-3 border border-border-card">
                   <p className="text-[11px] text-text-sub mb-1">{f.label}</p>
-                  <p className={`text-[13px] text-text-main font-medium ${f.mono ? "font-mono" : ""}`}>{f.value}</p>
+                  <div className={`text-[13px] text-text-main font-medium ${f.mono ? "font-mono" : ""}`}>
+                    {f.value}
+                  </div>
                 </div>
               ))}
             </div>
             <div className="flex gap-2 pt-1">
-              <button onClick={() => { show(`${editUser.name} updated!`, "success"); setEditUser(null); }}
-                className="flex-1 bg-accent text-accent-foreground text-[13px] font-bold py-2.5 rounded-xl hover:bg-accent-hover transition-all cursor-pointer">
-                Save Changes
-              </button>
-              <button onClick={() => { show(`${editUser.name} deleted`, "error"); setEditUser(null); }}
-                className="px-4 py-2.5 rounded-xl bg-red-500/10 text-red-500 text-[13px] border border-red-500/20 hover:bg-red-550/20 transition-colors cursor-pointer">
-                Delete
-              </button>
+              <Button
+                variant="primary"
+                className="flex-1"
+                onClick={() => {
+                  show(`Promo code sent to ${detailCustomer.name}!`, "success");
+                  setDetailCustomer(null);
+                }}
+              >
+                Send Loyalty Offer
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  handleDeleteCustomer(detailCustomer);
+                  setDetailCustomer(null);
+                }}
+              >
+                Remove
+              </Button>
             </div>
           </div>
         )}
       </Modal>
 
-      {/* Invite Modal */}
-      <Modal open={inviteOpen} onClose={() => setInvite(false)} title="Invite User" size="sm">
-        <div className="space-y-4">
+      {/* Add Customer Modal */}
+      <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Add Customer" size="sm">
+        <form onSubmit={handleAddCustomer} className="space-y-4">
+          <div>
+            <label className="block text-[12px] text-text-sub mb-1.5">Full name</label>
+            <input
+              required
+              value={addForm.name}
+              onChange={(e) => setAddForm((f) => ({ ...f, name: e.target.value }))}
+              placeholder="e.g. Liam Carter"
+              className="w-full bg-bg-input border border-border-card rounded-xl px-4 py-2.5 text-[13px] text-text-main outline-none focus:border-border-focus placeholder:text-text-dim transition-colors"
+            />
+          </div>
           <div>
             <label className="block text-[12px] text-text-sub mb-1.5">Email address</label>
-            <input placeholder="colleague@company.com" className="w-full bg-bg-input border border-border-card rounded-xl px-4 py-2.5 text-[13px] text-text-main outline-none focus:border-accent/40 placeholder:text-text-dim transition-colors" />
+            <input
+              type="email"
+              required
+              value={addForm.email}
+              onChange={(e) => setAddForm((f) => ({ ...f, email: e.target.value }))}
+              placeholder="customer@domain.com"
+              className="w-full bg-bg-input border border-border-card rounded-xl px-4 py-2.5 text-[13px] text-text-main outline-none focus:border-border-focus placeholder:text-text-dim transition-colors"
+            />
           </div>
-          <div>
-            <label className="block text-[12px] text-text-sub mb-1.5">Role</label>
-            <select className="w-full bg-bg-input border border-border-card rounded-xl px-4 py-2.5 text-[13px] text-text-muted outline-none focus:border-accent/40 transition-colors cursor-pointer">
-              <option>Member</option><option>Admin</option><option>Owner</option>
-            </select>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[12px] text-text-sub mb-1.5">Tier</label>
+              <select
+                value={addForm.tier}
+                onChange={(e) => setAddForm((f) => ({ ...f, tier: e.target.value }))}
+                className="w-full bg-bg-input border border-border-card rounded-xl px-3 py-2.5 text-[13px] text-text-main outline-none focus:border-border-focus cursor-pointer"
+              >
+                <option value="New">New</option>
+                <option value="Repeat">Repeat</option>
+                <option value="VIP">VIP</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[12px] text-text-sub mb-1.5">Category</label>
+              <select
+                value={addForm.category}
+                onChange={(e) => setAddForm((f) => ({ ...f, category: e.target.value }))}
+                className="w-full bg-bg-input border border-border-card rounded-xl px-3 py-2.5 text-[13px] text-text-main outline-none focus:border-border-focus cursor-pointer"
+              >
+                <option>Electronics</option>
+                <option>Apparel</option>
+                <option>Home & Living</option>
+                <option>Accessories</option>
+              </select>
+            </div>
           </div>
-          <button onClick={() => { show("Invitation sent!", "success"); setInvite(false); }}
-            className="w-full bg-accent text-accent-foreground text-[13px] font-bold py-2.5 rounded-xl hover:bg-accent-hover transition-all cursor-pointer">
-            Send Invitation
-          </button>
-        </div>
+          <Button type="submit" variant="primary" className="w-full">
+            Save Customer
+          </Button>
+        </form>
       </Modal>
     </div>
   );

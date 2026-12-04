@@ -1,5 +1,5 @@
-export const Icon = ({ path, className = "w-5 h-5" }) => (
-  <svg viewBox="0 0 24 24" fill="none" className={className}>
+export const Icon = ({ path, className = "w-5 h-5", ...props }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" {...props}>
     <path d={path} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
@@ -65,34 +65,43 @@ export const icons = {
   target: "M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
   sun: "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
   moon: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z",
+  arrowRight: "M5 12h14M13 5l7 7-7 7",
+  columns: "M12 3v18M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z",
+  sliders: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+  barChart: "M18 20V10M12 20V4M6 20v-6",
+  pieChart: "M21.21 15.89A10 10 0 1 1 8 2.83M22 12A10 10 0 0 0 12 2v10z",
+  minus: "M5 12h14",
+  externalLink: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3",
+  command: "M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z",
+  sparkles: "M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z",
 };
 
 export function StatusBadge({ status }) {
   const styles = {
-    paid:        "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-500/20",
-    pending:     "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-500/20",
-    failed:      "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-500/20",
-    active:      "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-500/20",
-    inactive:    "text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700/20",
-    suspended:   "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-500/20",
-    shipped:     "text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-500/20",
-    delivered:   "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-500/20",
-    cancelled:   "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-500/20",
-    processing:  "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-500/20",
-    draft:       "text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700/20",
-    published:   "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-500/20",
-    high:        "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-500/20",
-    medium:      "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-500/20",
-    low:         "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-500/20",
-    resolved:    "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-500/20",
-    open:        "text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-500/20",
-    online:      "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-500/20",
-    offline:     "text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700/20",
+    paid:       "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25",
+    pending:    "text-[#D97706] bg-[#D97706]/10 border-[#D97706]/25",
+    failed:     "text-[#DC2626] bg-[#DC2626]/10 border-[#DC2626]/25",
+    active:     "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25",
+    inactive:   "text-[#64748B] bg-[#F5F6F8] border-[#CBD5E1]",
+    suspended:  "text-[#DC2626] bg-[#DC2626]/10 border-[#DC2626]/25",
+    shipped:    "text-[#2563EB] bg-[#2563EB]/10 border-[#2563EB]/25",
+    delivered:  "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25",
+    cancelled:  "text-[#DC2626] bg-[#DC2626]/10 border-[#DC2626]/25",
+    processing: "text-[#D97706] bg-[#D97706]/10 border-[#D97706]/25",
+    draft:      "text-[#64748B] bg-[#F5F6F8] border-[#CBD5E1]",
+    published:  "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25",
+    high:       "text-[#DC2626] bg-[#DC2626]/10 border-[#DC2626]/25",
+    medium:     "text-[#D97706] bg-[#D97706]/10 border-[#D97706]/25",
+    low:        "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25",
+    resolved:   "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25",
+    open:       "text-[#2563EB] bg-[#2563EB]/10 border-[#2563EB]/25",
+    online:     "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25",
+    offline:    "text-[#64748B] bg-[#F5F6F8] border-[#CBD5E1]",
   };
-  const cls = styles[status?.toLowerCase()] || "text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/30 border-slate-200 dark:border-slate-700/20";
+  const cls = styles[status?.toLowerCase()] || "text-[#64748B] bg-[#F5F6F8] border-[#CBD5E1]";
   return (
-    <span className={`inline-flex items-center gap-1.5 capitalize text-[11px] font-semibold tracking-wide px-2 py-0.5 rounded-full border ${cls}`}>
-      <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80 shrink-0" />
+    <span className={`inline-flex items-center gap-1.5 capitalize text-[11px] font-semibold tracking-wide px-2.5 py-0.5 rounded-full border ${cls}`}>
+      <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
       {status}
     </span>
   );
