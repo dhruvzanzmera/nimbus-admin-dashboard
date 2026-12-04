@@ -78,27 +78,27 @@ export const icons = {
 
 export function StatusBadge({ status }) {
   const styles = {
-    paid:       "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25",
-    pending:    "text-[#D97706] bg-[#D97706]/10 border-[#D97706]/25",
-    failed:     "text-[#DC2626] bg-[#DC2626]/10 border-[#DC2626]/25",
-    active:     "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25",
-    inactive:   "text-[#64748B] bg-[#F5F6F8] border-[#CBD5E1]",
-    suspended:  "text-[#DC2626] bg-[#DC2626]/10 border-[#DC2626]/25",
-    shipped:    "text-[#2563EB] bg-[#2563EB]/10 border-[#2563EB]/25",
-    delivered:  "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25",
-    cancelled:  "text-[#DC2626] bg-[#DC2626]/10 border-[#DC2626]/25",
-    processing: "text-[#D97706] bg-[#D97706]/10 border-[#D97706]/25",
-    draft:      "text-[#64748B] bg-[#F5F6F8] border-[#CBD5E1]",
-    published:  "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25",
-    high:       "text-[#DC2626] bg-[#DC2626]/10 border-[#DC2626]/25",
-    medium:     "text-[#D97706] bg-[#D97706]/10 border-[#D97706]/25",
-    low:        "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25",
-    resolved:   "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25",
-    open:       "text-[#2563EB] bg-[#2563EB]/10 border-[#2563EB]/25",
-    online:     "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25",
-    offline:    "text-[#64748B] bg-[#F5F6F8] border-[#CBD5E1]",
+    paid:       "text-success bg-success/10 border-success/25",
+    pending:    "text-warning bg-warning/10 border-warning/25",
+    failed:     "text-danger bg-danger/10 border-danger/25",
+    active:     "text-success bg-success/10 border-success/25",
+    inactive:   "text-text-sub bg-bg-input border-border-card",
+    suspended:  "text-danger bg-danger/10 border-danger/25",
+    shipped:    "text-info bg-info/10 border-info/25",
+    delivered:  "text-success bg-success/10 border-success/25",
+    cancelled:  "text-danger bg-danger/10 border-danger/25",
+    processing: "text-warning bg-warning/10 border-warning/25",
+    draft:      "text-text-sub bg-bg-input border-border-card",
+    published:  "text-success bg-success/10 border-success/25",
+    high:       "text-danger bg-danger/10 border-danger/25",
+    medium:     "text-warning bg-warning/10 border-warning/25",
+    low:        "text-success bg-success/10 border-success/25",
+    resolved:   "text-success bg-success/10 border-success/25",
+    open:       "text-info bg-info/10 border-info/25",
+    online:     "text-success bg-success/10 border-success/25",
+    offline:    "text-text-sub bg-bg-input border-border-card",
   };
-  const cls = styles[status?.toLowerCase()] || "text-[#64748B] bg-[#F5F6F8] border-[#CBD5E1]";
+  const cls = styles[status?.toLowerCase()] || "text-text-sub bg-bg-input border-border-card";
   return (
     <span className={`inline-flex items-center gap-1.5 capitalize text-[11px] font-semibold tracking-wide px-2.5 py-0.5 rounded-full border ${cls}`}>
       <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />

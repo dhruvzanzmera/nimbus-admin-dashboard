@@ -215,7 +215,7 @@ export default function Orders() {
           value={failedCount}
           sub="dunning follow-up"
           icon={icons.alertTriangle}
-          accent="#EF4444"
+          accent="var(--status-danger)"
           tone={failedCount > 0 ? "danger" : "default"}
         />
       </div>

@@ -35,16 +35,16 @@
 }
 
 :root {
-  --font-family-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-family-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-family-sans: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-family-display: "Poppins", system-ui, -apple-system, sans-serif;
   --font-family-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
 
-  /* Strict Light Theme Color System */
-  --bg-app: #F5F6F8;
-  --bg-sidebar: #F5F6F8;
+  /* Light neutral surfaces with restrained midnight-navy accents */
+  --bg-app: #F4F6F9;
+  --bg-sidebar: var(--bg-app);
   --bg-card: #FFFFFF;
   --bg-input: #F5F6F8;
-  --bg-header: #FFFFFF;
+  --bg-header: var(--bg-app);
   --bg-hover: #E9EDF2;
 
   --text-main: #1E293B;
@@ -55,20 +55,20 @@
   --border-main: #CBD5E1;
   --border-card: #CBD5E1;
   --border-hover: #94A3B8;
-  --border-focus: #2563EB;
+  --border-focus: #1E293B;
 
-  --accent: #1E293B;
-  --accent-hover: #0F172A;
-  --accent-light: rgba(37, 99, 235, 0.08);
-  --accent-border: rgba(37, 99, 235, 0.28);
+  --accent: #101B2C;
+  --accent-hover: #1B2B40;
+  --accent-light: rgba(16, 27, 44, 0.08);
+  --accent-border: rgba(16, 27, 44, 0.22);
   --accent-foreground: #FFFFFF;
 
   --status-success: #16A34A;
   --status-danger: #DC2626;
   --status-warning: #D97706;
-  --status-info: #2563EB;
+  --status-info: #1E293B;
 
-  --chart-1: #2563EB;
+  --chart-1: #101B2C;
   --chart-2: #1E293B;
   --chart-3: #16A34A;
   --chart-4: #64748B;
@@ -117,6 +117,7 @@
 
 .app-canvas {
   background-color: var(--bg-app);
+  color-scheme: light;
 }
 
 .surface-card {

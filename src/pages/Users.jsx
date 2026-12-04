@@ -247,7 +247,7 @@ export default function Users() {
           value={flaggedCount}
           sub="chargeback review"
           icon={icons.shield}
-          accent="#EF4444"
+          accent="var(--status-danger)"
           tone={flaggedCount > 0 ? "danger" : "default"}
         />
       </div>

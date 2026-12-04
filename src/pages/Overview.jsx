@@ -134,7 +134,7 @@ const DONUTS = [
       { label: "Delivered",  value: 52, color: "var(--chart-3)" },
       { label: "In Transit", value: 22, color: "var(--chart-1)" },
       { label: "Processing", value: 18, color: "var(--chart-5)" },
-      { label: "Returned",   value: 8,  color: "#EF4444" },
+      { label: "Returned",   value: 8,  color: "var(--status-danger)" },
     ],
   },
   {
@@ -163,7 +163,7 @@ const ACT_ICONS = {
   purchase: { icon: icons.creditCard,    color: "var(--chart-3)" },
   shipped:  { icon: icons.package,       color: "var(--chart-1)" },
   stock:    { icon: icons.tag,           color: "var(--chart-5)" },
-  error:    { icon: icons.alertTriangle, color: "#EF4444" },
+  error:    { icon: icons.alertTriangle, color: "var(--status-danger)" },
 };
 
 /* ─── Component ─── */

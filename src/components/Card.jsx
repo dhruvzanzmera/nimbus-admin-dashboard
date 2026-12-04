@@ -3,11 +3,11 @@ import { Icon, icons } from "./Icon";
 
 /* ── Common Card Primitives ── */
 const CARD_VARIANTS = {
-  default: "bg-[#FFFFFF] border-[#CBD5E1] shadow-[var(--shadow-card)]",
-  elevated: "bg-[#FFFFFF] border-[#CBD5E1] shadow-md",
-  subtle: "bg-[#F5F6F8] border-[#CBD5E1]",
-  danger: "bg-[#FFFFFF] border-[#DC2626]/35 shadow-[var(--shadow-card)]",
-  accent: "bg-[#FFFFFF] border-[#2563EB]/35 shadow-[var(--shadow-card)]",
+  default: "bg-bg-card border-border-card shadow-[var(--shadow-card)]",
+  elevated: "bg-bg-card border-border-card shadow-[var(--shadow-card)]",
+  subtle: "bg-bg-input border-border-card",
+  danger: "bg-bg-card border-danger/35 shadow-[var(--shadow-card)]",
+  accent: "bg-bg-card border-accent/35 shadow-[var(--shadow-card)]",
 };
 
 const CARD_PADDING = {
@@ -30,30 +30,30 @@ export function CardHeader({
   return (
     <div
       className={`flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 px-5 py-4 ${
-        bordered ? "border-b border-[#CBD5E1]" : ""
+        bordered ? "border-b border-border-main" : ""
       } ${className}`}
     >
       <div className="flex items-start gap-3 min-w-0 shrink-0">
         {icon && (
-          <div className="w-9 h-9 rounded-xl bg-[#F5F6F8] text-[#1E293B] border border-[#CBD5E1] flex items-center justify-center shrink-0 mt-0.5">
+          <div className="w-9 h-9 rounded-xl bg-bg-input text-text-main border border-border-card flex items-center justify-center shrink-0 mt-0.5">
             <Icon path={icon} className="w-4 h-4" />
           </div>
         )}
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             {title && (
-              <h2 className="text-[13.5px] font-semibold font-display text-[#1E293B] whitespace-nowrap">
+              <h2 className="text-[13.5px] font-semibold font-display text-text-main whitespace-nowrap">
                 {title}
               </h2>
             )}
             {badge && (
-              <span className="inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#2563EB]/10 text-[#2563EB] border border-[#2563EB]/25 tabular-nums whitespace-nowrap">
+              <span className="inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-accent-light text-accent border border-accent/25 tabular-nums whitespace-nowrap">
                 {badge}
               </span>
             )}
           </div>
           {subtitle && (
-            <p className="text-[11.5px] text-[#64748B] mt-0.5 leading-snug">{subtitle}</p>
+            <p className="text-[11.5px] text-text-sub mt-0.5 leading-snug">{subtitle}</p>
           )}
         </div>
       </div>
@@ -74,7 +74,7 @@ export function CardBody({ children, padding = "md", className = "" }) {
 
 export function CardFooter({ children, className = "" }) {
   return (
-    <div className={`px-5 py-3.5 border-t border-[#CBD5E1] bg-[#F5F6F8]/60 ${className}`}>
+    <div className={`px-5 py-3.5 border-t border-border-main bg-bg-input/60 ${className}`}>
       {children}
     </div>
   );
@@ -143,7 +143,7 @@ export function Card({
 /* ── Smooth SVG Sparkline ── */
 export function Sparkline({
   data = [],
-  color = "#2563EB",
+  color = "var(--chart-1)",
   height = 30,
   className = "",
 }) {
@@ -195,7 +195,7 @@ export function Sparkline({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx={last.x} cy={last.y} r="3" fill={color} stroke="#FFFFFF" strokeWidth="1.5" />
+      <circle cx={last.x} cy={last.y} r="3" fill={color} stroke="var(--bg-card)" strokeWidth="1.5" />
     </svg>
   );
 }
@@ -208,7 +208,7 @@ export function MetricCard({
   delta,
   up,
   icon,
-  accent = "#2563EB",
+  accent = "var(--chart-1)",
   spark,
   progress,
   badge,
@@ -216,20 +216,20 @@ export function MetricCard({
   onClick,
   className = "",
 }) {
-  const sparkColor = up === false ? "#DC2626" : accent;
+  const sparkColor = up === false ? "var(--status-danger)" : accent;
   const toneBorder =
     tone === "danger"
-      ? "border-[#DC2626]/35"
+      ? "border-danger/35"
       : tone === "warning"
-      ? "border-[#D97706]/35"
+      ? "border-warning/35"
       : tone === "success"
-      ? "border-[#16A34A]/35"
-      : "border-[#CBD5E1]";
+      ? "border-success/35"
+      : "border-border-card";
 
   return (
     <div
       onClick={onClick}
-      className={`bg-[#FFFFFF] border ${toneBorder} shadow-[var(--shadow-card)] surface-card-interactive rounded-2xl p-5 flex flex-col justify-between gap-3 transition-all duration-200 relative overflow-hidden ${
+      className={`bg-bg-card border ${toneBorder} shadow-[var(--shadow-card)] surface-card-interactive rounded-2xl p-5 flex flex-col justify-between gap-3 transition-all duration-200 relative overflow-hidden ${
         onClick ? "cursor-pointer hover:-translate-y-0.5" : ""
       } ${className}`}
     >
@@ -238,16 +238,16 @@ export function MetricCard({
         <div className="flex items-center gap-2.5 min-w-0">
           {icon ? (
             <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-[#CBD5E1]"
+              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-border-card"
               style={{
-                background: "#F5F6F8",
+                background: "var(--bg-input)",
                 color: accent,
               }}
             >
               <Icon path={icon} className="w-[18px] h-[18px]" />
             </div>
           ) : (
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] truncate">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-sub truncate">
               {label}
             </span>
           )}
@@ -257,8 +257,8 @@ export function MetricCard({
           <span
             className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border shrink-0 tabular-nums ${
               up
-                ? "text-[#16A34A] bg-[#16A34A]/10 border-[#16A34A]/25"
-                : "text-[#DC2626] bg-[#DC2626]/10 border-[#DC2626]/25"
+                ? "text-success bg-success/10 border-success/25"
+                : "text-danger bg-danger/10 border-danger/25"
             }`}
           >
             <Icon path={up ? icons.trendingUp : icons.trendingDown} className="w-3 h-3" />
@@ -266,7 +266,7 @@ export function MetricCard({
             {Math.abs(delta)}%
           </span>
         ) : badge ? (
-          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F5F6F8] text-[#64748B] border border-[#CBD5E1] shrink-0">
+          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-bg-input text-text-sub border border-border-card shrink-0">
             {badge}
           </span>
         ) : null}
@@ -274,11 +274,11 @@ export function MetricCard({
 
       {/* Main Metric */}
       <div>
-        {icon && <p className="text-[11.5px] text-[#64748B] font-medium">{label}</p>}
-        <p className="text-[20px] sm:text-[22px] leading-tight font-bold text-[#1E293B] font-display mt-0.5 tabular-nums">
+        {icon && <p className="text-[11.5px] text-text-sub font-medium">{label}</p>}
+        <p className="text-[20px] sm:text-[22px] leading-tight font-bold text-text-main font-display mt-0.5 tabular-nums">
           {value}
         </p>
-        {sub && <p className="text-[11px] text-[#64748B] mt-1">{sub}</p>}
+        {sub && <p className="text-[11px] text-text-dim mt-1">{sub}</p>}
       </div>
 
       {/* Optional Sparkline */}
@@ -292,12 +292,12 @@ export function MetricCard({
       {progress && (
         <div className="space-y-1.5 pt-0.5">
           <div className="flex items-center justify-between text-[11px]">
-            <span className="text-[#64748B]">{progress.label}</span>
-            <span className="font-semibold text-[#1E293B] tabular-nums">
+            <span className="text-text-sub">{progress.label}</span>
+            <span className="font-semibold text-text-main tabular-nums">
               {Math.round((progress.value / (progress.max || 1)) * 100)}%
             </span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-[#F5F6F8] border border-[#CBD5E1]/60 overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-bg-input border border-border-card overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-500"
               style={{

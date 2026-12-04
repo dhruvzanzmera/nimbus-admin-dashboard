@@ -203,8 +203,8 @@ export function AnalyticsComboChart({
                   width={barWidth}
                   height={Math.max(4, barH)}
                   rx={5}
-                  fill="#CBD5E1"
-                  stroke="#94A3B8"
+                  fill="var(--chart-4)"
+                  stroke="var(--border-hover)"
                   strokeOpacity={isHov ? 0.8 : 0.35}
                   strokeWidth="1"
                   opacity={isHov ? 0.9 : 0.6}
@@ -347,8 +347,8 @@ export function AnalyticsComboChart({
                 <span
                   className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md tabular-nums ${
                     activeDatum[primaryKey] >= activeDatum[targetKey]
-                      ? "bg-[#16A34A]/10 text-[#16A34A]"
-                      : "bg-[#D97706]/10 text-[#D97706]"
+                      ? "bg-success/10 text-success"
+                      : "bg-warning/10 text-warning"
                   }`}
                 >
                   {activeDatum[primaryKey] >= activeDatum[targetKey] ? "+" : ""}
@@ -675,28 +675,28 @@ export function FinancialComparisonChart({ data = [], height = 260 }) {
               left: `clamp(8px, calc(${(activeCenterX / W) * 100}% - 95px), calc(100% - 202px))`,
             }}
           >
-            <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-[#CBD5E1]">
-              <span className="font-semibold text-[#1E293B]">{active.month} 2024</span>
-              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[#16A34A]/10 text-[#16A34A] tabular-nums">
+            <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-border-main">
+              <span className="font-semibold text-text-main">{active.month} 2024</span>
+              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-success/10 text-success tabular-nums">
                 {((active.profit / active.revenue) * 100).toFixed(1)}% margin
               </span>
             </div>
             <div className="space-y-1 tabular-nums">
               <div className="flex justify-between gap-4">
-                <span className="text-[#64748B]">Revenue</span>
-                <span className="font-mono font-semibold text-[#1E293B]">
+                <span className="text-text-sub">Revenue</span>
+                <span className="font-mono font-semibold text-text-main">
                   ${active.revenue.toLocaleString()}
                 </span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-[#64748B]">Net Profit</span>
-                <span className="font-mono font-semibold text-[#16A34A]">
+                <span className="text-text-sub">Net Profit</span>
+                <span className="font-mono font-semibold text-success">
                   ${active.profit.toLocaleString()}
                 </span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-[#64748B]">Expenses</span>
-                <span className="font-mono text-[#64748B]">
+                <span className="text-text-sub">Expenses</span>
+                <span className="font-mono text-text-sub">
                   ${active.expenses.toLocaleString()}
                 </span>
               </div>
@@ -970,11 +970,11 @@ export function RetentionCohortCard({
                         }
                         onMouseLeave={() => setHoveredCell(null)}
                         style={{
-                          background: `color-mix(in srgb, #2563EB ${alpha}%, transparent)`,
+                          background: `color-mix(in srgb, var(--accent) ${alpha}%, transparent)`,
                         }}
                         className={`h-9 min-w-[44px] rounded-lg flex items-center justify-center text-[11px] font-mono font-semibold tabular-nums transition-transform duration-150 cursor-default ${
-                          val >= 65 ? "text-[#FFFFFF]" : "text-[#1E293B]"
-                        } ${isHov ? "scale-105 ring-2 ring-[#2563EB]" : ""}`}
+                          val >= 65 ? "text-accent-foreground" : "text-text-main"
+                        } ${isHov ? "scale-105 ring-2 ring-accent" : ""}`}
                       >
                         {val}%
                       </div>
@@ -1008,7 +1008,7 @@ export function RetentionCohortCard({
                 )} of ${hoveredCell.size} customers reordered (${hoveredCell.val}%)`
               : "Hover any cohort cell to inspect repeat customer counts"}
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[#16A34A] font-medium">
+          <span className="inline-flex items-center gap-1.5 text-success font-medium">
             <Icon path={icons.trendingUp} className="w-3.5 h-3.5" /> +4.2% vs Q2 benchmark
           </span>
         </div>

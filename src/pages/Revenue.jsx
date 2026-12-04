@@ -95,7 +95,7 @@ const COLS = [
             className="h-full rounded-full transition-all duration-300"
             style={{
               width: `${Math.min(r.growth * 4, 100)}%`,
-              background: r.up ? "var(--chart-3)" : "#EF4444",
+              background: r.up ? "var(--chart-3)" : "var(--status-danger)",
             }}
           />
         </div>

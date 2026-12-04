@@ -106,17 +106,17 @@ function ColumnToggleMenu({ columns, hiddenKeys, onToggle }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         title="Toggle columns"
-        className="inline-flex items-center gap-1.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 py-1.5 text-[11.5px] font-medium text-[#1E293B] hover:bg-[#F5F6F8] transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 bg-bg-card border border-border-card rounded-xl px-2.5 py-1.5 text-[11.5px] font-medium text-text-main hover:bg-bg-hover transition-colors cursor-pointer"
       >
-        <Icon path={icons.columns} className="w-3.5 h-3.5 text-[#64748B]" />
+        <Icon path={icons.columns} className="w-3.5 h-3.5 text-text-sub" />
         <span className="hidden sm:inline">Columns</span>
       </button>
       {open && (
         <div
-          className="absolute right-0 top-full mt-1.5 w-48 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl shadow-lg z-40 p-2 space-y-0.5"
+          className="absolute right-0 top-full mt-1.5 w-48 bg-bg-card border border-border-card rounded-xl shadow-lg z-40 p-2 space-y-0.5"
           style={{ animation: "menuIn 0.12s ease" }}
         >
-          <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+          <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-text-sub">
             Visible Columns
           </p>
           {toggleable.map((col) => {
@@ -124,13 +124,13 @@ function ColumnToggleMenu({ columns, hiddenKeys, onToggle }) {
             return (
               <label
                 key={col.key}
-                className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#F5F6F8] text-[12px] text-[#1E293B] cursor-pointer select-none"
+                className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-bg-hover text-[12px] text-text-main cursor-pointer select-none"
               >
                 <input
                   type="checkbox"
                   checked={visible}
                   onChange={() => onToggle(col.key)}
-                  className="accent-[#1E293B] w-3.5 h-3.5 cursor-pointer"
+                  className="accent-accent w-3.5 h-3.5 cursor-pointer"
                 />
                 <span className="truncate">{col.label}</span>
               </label>
@@ -211,8 +211,8 @@ export function Table({
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left border-collapse">
-        <thead className={stickyHeader ? "sticky top-0 z-10 bg-[#F5F6F8]/95 backdrop-blur-sm" : "bg-[#F5F6F8]/70"}>
-          <tr className="border-b border-[#CBD5E1]">
+        <thead className={stickyHeader ? "sticky top-0 z-10 bg-bg-input/95 backdrop-blur-sm" : "bg-bg-input/70"}>
+          <tr className="border-b border-border-main">
             {selectable && (
               <th className={`w-10 ${headPad}`}>
                 <SelectCheckbox
@@ -231,14 +231,14 @@ export function Table({
                   key={col.key}
                   style={col.width ? { width: col.width } : undefined}
                   onClick={() => toggleSort(col)}
-                  className={`${headPad} text-[10.5px] font-semibold uppercase tracking-wider text-[#64748B] select-none whitespace-nowrap ${alignCls(col.align)} ${col.className || ""} ${
-                    isSortable ? "cursor-pointer hover:text-[#1E293B] transition-colors" : ""
+                  className={`${headPad} text-[10.5px] font-semibold uppercase tracking-wider text-text-sub select-none whitespace-nowrap ${alignCls(col.align)} ${col.className || ""} ${
+                    isSortable ? "cursor-pointer hover:text-text-main transition-colors" : ""
                   }`}
                 >
                   <div className={`flex items-center gap-1.5 ${flexAlignCls(col.align)}`}>
                     <span>{col.label}</span>
                     {isSortable && (
-                      <span className={`transition-opacity ${isSorted ? "opacity-100 text-[#2563EB]" : "opacity-45"}`}>
+                      <span className={`transition-opacity ${isSorted ? "opacity-100 text-accent" : "opacity-45"}`}>
                         <Icon
                           path={isSorted && sortDir === "asc" ? icons.chevronUp : icons.chevronDown}
                           className="w-3 h-3"
@@ -254,15 +254,15 @@ export function Table({
         <tbody>
           {loading ? (
             Array.from({ length: 5 }).map((_, idx) => (
-              <tr key={`skeleton-${idx}`} className="border-b border-[#CBD5E1]/60">
+              <tr key={`skeleton-${idx}`} className="border-b border-border-main/60">
                 {selectable && (
                   <td className={cellPad}>
-                    <div className="w-3.5 h-3.5 rounded bg-[#F5F6F8] animate-pulse" />
+                    <div className="w-3.5 h-3.5 rounded bg-bg-hover animate-pulse" />
                   </td>
                 )}
                 {visibleColumns.map((col) => (
                   <td key={col.key} className={`${cellPad} ${col.className || ""}`}>
-                    <div className="h-4 rounded-md bg-[#F5F6F8] animate-pulse w-3/4" />
+                    <div className="h-4 rounded-md bg-bg-hover animate-pulse w-3/4" />
                   </td>
                 ))}
               </tr>
@@ -273,16 +273,16 @@ export function Table({
                 colSpan={visibleColumns.length + (selectable ? 1 : 0)}
                 className="px-4 py-14 text-center"
               >
-                <div className="flex flex-col items-center gap-2.5 text-[#64748B] max-w-xs mx-auto">
-                  <div className="w-10 h-10 rounded-xl bg-[#F5F6F8] border border-[#CBD5E1] flex items-center justify-center">
+                <div className="flex flex-col items-center gap-2.5 text-text-sub max-w-xs mx-auto">
+                  <div className="w-10 h-10 rounded-xl bg-bg-input border border-border-card flex items-center justify-center">
                     <Icon path={icons.filter} className="w-5 h-5" />
                   </div>
-                  <p className="text-[12.5px] text-[#64748B]">{emptyText}</p>
+                  <p className="text-[12.5px] text-text-sub">{emptyText}</p>
                   {onResetFilters && (
                     <button
                       type="button"
                       onClick={onResetFilters}
-                      className="text-[12px] font-semibold text-[#2563EB] hover:underline cursor-pointer"
+                      className="text-[12px] font-semibold text-accent hover:underline cursor-pointer"
                     >
                       Reset filters
                     </button>
@@ -298,9 +298,9 @@ export function Table({
                 <tr
                   key={key}
                   onClick={() => onRowClick?.(row)}
-                  className={`border-b border-[#CBD5E1]/60 last:border-b-0 transition-colors duration-150 group
+                  className={`border-b border-border-main/60 last:border-b-0 transition-colors duration-150 group
                     ${onRowClick ? "cursor-pointer" : ""}
-                    ${isSelected ? "bg-[#2563EB]/5 shadow-[inset_3px_0_0_#2563EB]" : "hover:bg-[#F5F6F8]"}`}
+                    ${isSelected ? "bg-accent-light shadow-[inset_3px_0_0_var(--accent)]" : "hover:bg-bg-hover"}`}
                 >
                   {selectable && (
                     <td className={`w-10 ${cellPad}`} onClick={(e) => e.stopPropagation()}>
@@ -319,7 +319,7 @@ export function Table({
                   {visibleColumns.map((col) => (
                     <td
                       key={col.key}
-                      className={`${cellPad} text-[12.5px] text-[#1E293B] whitespace-nowrap ${alignCls(col.align)} ${col.cellClassName || ""}`}
+                      className={`${cellPad} text-[12.5px] text-text-main whitespace-nowrap ${alignCls(col.align)} ${col.cellClassName || ""}`}
                     >
                       {col.render ? col.render(row, rowIdx) : row[col.key]}
                     </td>
@@ -559,9 +559,9 @@ export function DataTable({
           type="button"
           onClick={() => setDensity((d) => (d === "comfortable" ? "compact" : "comfortable"))}
           title={`Switch to ${density === "comfortable" ? "compact" : "comfortable"} density`}
-          className="inline-flex items-center gap-1.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 py-1.5 text-[11.5px] font-medium text-[#1E293B] hover:bg-[#F5F6F8] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 bg-bg-card border border-border-card rounded-xl px-2.5 py-1.5 text-[11.5px] font-medium text-text-main hover:bg-bg-hover transition-colors cursor-pointer"
         >
-          <Icon path={icons.sliders} className="w-3.5 h-3.5 text-[#64748B]" />
+          <Icon path={icons.sliders} className="w-3.5 h-3.5 text-text-sub" />
           <span className="hidden md:inline capitalize">{density}</span>
         </button>
       )}
@@ -570,9 +570,9 @@ export function DataTable({
           type="button"
           onClick={handleExport}
           title="Export visible rows to CSV"
-          className="inline-flex items-center gap-1.5 bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-2.5 py-1.5 text-[11.5px] font-medium text-[#1E293B] hover:bg-[#F5F6F8] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 bg-bg-card border border-border-card rounded-xl px-2.5 py-1.5 text-[11.5px] font-medium text-text-main hover:bg-bg-hover transition-colors cursor-pointer"
         >
-          <Icon path={icons.download} className="w-3.5 h-3.5 text-[#64748B]" />
+          <Icon path={icons.download} className="w-3.5 h-3.5 text-text-sub" />
           <span className="hidden md:inline">CSV</span>
         </button>
       )}
@@ -606,12 +606,12 @@ export function DataTable({
     >
       {/* Contextual Bulk Selection Strip */}
       {selectable && selected.length > 0 && (
-        <div className="flex items-center justify-between gap-3 px-5 py-2.5 bg-[#F5F6F8] border-b border-[#CBD5E1] text-[12px]">
+        <div className="flex items-center justify-between gap-3 px-5 py-2.5 bg-bg-input border-b border-border-main text-[12px]">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-[#1E293B] text-[#FFFFFF] font-bold text-[11px] tabular-nums">
+            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-accent text-accent-foreground font-bold text-[11px] tabular-nums">
               {selected.length}
             </span>
-            <span className="font-medium text-[#1E293B]">
+            <span className="font-medium text-text-main">
               {selected.length === 1 ? "row selected" : "rows selected"}
             </span>
           </div>
@@ -620,7 +620,7 @@ export function DataTable({
             <button
               type="button"
               onClick={() => onSelectAll?.([])}
-              className="text-[#64748B] hover:text-[#1E293B] font-medium px-2 py-1 rounded-lg hover:bg-[#FFFFFF] transition-colors cursor-pointer"
+              className="text-text-sub hover:text-text-main font-medium px-2 py-1 rounded-lg hover:bg-bg-hover transition-colors cursor-pointer"
             >
               Clear
             </button>

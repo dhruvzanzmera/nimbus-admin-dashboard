@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Icon, icons } from "../components/Icon";
 import { Card } from "../components/Card";
 import { Button, PageHeader, Toggle, Toast, useToast, Avatar } from "../components/UI";
@@ -39,7 +40,7 @@ function InputField({ label, defaultValue, type = "text", placeholder }) {
 
 const TABS = ["Store Profile", "Notifications", "Security", "API & Webhooks", "Plan & Payouts", "Danger Zone"];
 
-export default function Settings() {
+export default function Settings({ user }) {
   const [tab, setTab] = useState("Store Profile");
   const [notif, setNotif] = useState({
     orderEmails: true,
@@ -90,11 +91,11 @@ export default function Settings() {
       {/* Store Profile Tab */}
       {tab === "Store Profile" && (
         <div className="space-y-5">
-          <Section title="Store Manager" description="Update your merchant owner contact details" icon={icons.users}>
+          <Section title="Workspace Profile" description="Your current Nimbus account details" icon={icons.users}>
             <div className="py-5">
               <div className="flex items-center gap-4 mb-6">
                 <div className="relative">
-                  <Avatar name="Riya Jain" size="xl" />
+                  <Avatar name={user.name} size="xl" />
                   <button
                     type="button"
                     aria-label="Edit avatar"
@@ -105,8 +106,8 @@ export default function Settings() {
                   </button>
                 </div>
                 <div>
-                  <p className="text-[15px] font-bold text-text-main">Riya Jain</p>
-                  <p className="text-[12px] text-text-sub">riya@nimbusstore.com</p>
+                  <p className="text-[15px] font-bold text-text-main">{user.name}</p>
+                  <p className="text-[12px] text-text-sub">{user.email}</p>
                   <button
                     type="button"
                     onClick={() => show("Avatar picker coming soon", "default")}
@@ -117,12 +118,12 @@ export default function Settings() {
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <InputField label="Owner Name"   defaultValue="Riya Jain" />
-                <InputField label="Display Name" defaultValue="Riya" />
+                <InputField label="Owner Name"   defaultValue={user.name} />
+                <InputField label="Display Name" defaultValue={user.name.split(" ")[0]} />
                 <InputField label="Support Email" defaultValue="support@nimbusstore.com" type="email" />
                 <InputField label="Store Phone"  defaultValue="+1 (415) 890-4321" type="tel" />
                 <InputField label="Store Brand"  defaultValue="Nimbus Goods Co." />
-                <InputField label="Role"         defaultValue="Store Manager" />
+                <InputField label="Role"         defaultValue={user.role} />
                 <div className="sm:col-span-2">
                   <label className="block text-[12px] font-medium text-text-sub mb-1.5">Storefront Description</label>
                   <textarea
@@ -207,13 +208,12 @@ export default function Settings() {
               <Toggle label="Login Notifications" on={sec.loginAlerts} onChange={(v) => setSec((s) => ({ ...s, loginAlerts: v }))} />
             </Row>
             <Row label="Change Password" desc="Last changed 3 months ago">
-              <button
-                type="button"
-                onClick={() => show("Password reset email sent!", "success")}
-                className="text-[12px] text-accent border border-accent/30 px-3 py-1.5 rounded-xl hover:bg-accent-light transition-colors cursor-pointer"
+              <Link
+                to="/change-password"
+                className="text-[12px] text-accent border border-accent/30 px-3 py-1.5 rounded-xl hover:bg-accent-light transition-colors"
               >
-                Reset Password
-              </button>
+                Change Password
+              </Link>
             </Row>
           </Section>
           <Section title="Active Staff Sessions" description="Devices currently logged into store admin" icon={icons.lock}>

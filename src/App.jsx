@@ -1,13 +1,26 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { BrowserRouter, Routes, Route, NavLink, useLocation, Link, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, NavLink, useLocation, Link, useNavigate, Navigate } from "react-router-dom";
 import { Icon, icons } from "./components/Icon";
 import { Avatar, Modal } from "./components/UI";
+import Auth from "./pages/Auth";
 import Overview from "./pages/Overview";
 import Users from "./pages/Users";
 import Orders from "./pages/Orders";
 import Revenue from "./pages/Revenue";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
+import {
+  authenticate,
+  clearSession,
+  DEMO_ACCOUNTS,
+  DEMO_PASSWORD,
+  getSession,
+  registerUser,
+  ROLE_ACCESS,
+  saveSession,
+  resetUserPassword,
+  changeUserPassword,
+} from "./auth";
 
 /* ── Nav config ── */
 const NAV_GROUPS = [
@@ -41,6 +54,7 @@ const PAGE_META = {
   "/revenue": { title: "Revenue", icon: icons.chart, description: "Analyze gross sales, net margins, category performance, and repeat buyer cohorts." },
   "/reports": { title: "Reports", icon: icons.file, description: "Browse inventory, tax, shipping, and store conversion reports." },
   "/settings": { title: "Settings", icon: icons.settings, description: "Configure storefront details, checkout notifications, payouts, and webhooks." },
+  "/change-password": { title: "Change Password", icon: icons.lock, description: "Update your Nimbus account password." },
 };
 
 const INITIAL_NOTIFICATIONS = [
@@ -51,20 +65,20 @@ const INITIAL_NOTIFICATIONS = [
 ];
 
 /* ── Command Palette Modal ── */
-function CommandPalette({ open, onClose }) {
+function CommandPalette({ open, onClose, user }) {
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
 
   const commands = useMemo(
     () => [
-      { group: "Storefront", label: "Store Overview", hint: "G O", icon: icons.grid, action: () => navigate("/") },
-      { group: "Storefront", label: "Customer Directory", hint: "G C", icon: icons.users, action: () => navigate("/users") },
-      { group: "Storefront", label: "Orders & Fulfillment", hint: "G D", icon: icons.cart, action: () => navigate("/orders") },
-      { group: "Storefront", label: "Revenue & Cohorts", hint: "G R", icon: icons.chart, action: () => navigate("/revenue") },
-      { group: "Analytics", label: "Store Reports", hint: "G P", icon: icons.file, action: () => navigate("/reports") },
-      { group: "System", label: "Store Settings", hint: "G S", icon: icons.settings, action: () => navigate("/settings") },
-    ],
-    [navigate]
+      { to: "/", group: "Storefront", label: "Store Overview", hint: "G O", icon: icons.grid, action: () => navigate("/") },
+      { to: "/users", group: "Storefront", label: "Customer Directory", hint: "G C", icon: icons.users, action: () => navigate("/users") },
+      { to: "/orders", group: "Storefront", label: "Orders & Fulfillment", hint: "G D", icon: icons.cart, action: () => navigate("/orders") },
+      { to: "/revenue", group: "Storefront", label: "Revenue & Cohorts", hint: "G R", icon: icons.chart, action: () => navigate("/revenue") },
+      { to: "/reports", group: "Analytics", label: "Store Reports", hint: "G P", icon: icons.file, action: () => navigate("/reports") },
+      { to: "/settings", group: "System", label: "Store Settings", hint: "G S", icon: icons.settings, action: () => navigate("/settings") },
+    ].filter((command) => (ROLE_ACCESS[user.role] || ROLE_ACCESS.Staff).includes(command.to)),
+    [navigate, user.role]
   );
 
   const filtered = useMemo(() => {
@@ -133,7 +147,12 @@ function CommandPalette({ open, onClose }) {
 }
 
 /* ── Sidebar ── */
-function Sidebar({ collapsed, mobileOpen, setMobileOpen }) {
+function Sidebar({ collapsed, mobileOpen, setMobileOpen, user }) {
+  const allowedPaths = ROLE_ACCESS[user.role] || ROLE_ACCESS.Staff;
+  const visibleGroups = NAV_GROUPS
+    .map((group) => ({ ...group, items: group.items.filter((item) => allowedPaths.includes(item.to)) }))
+    .filter((group) => group.items.length > 0);
+
   return (
     <>
       {mobileOpen && (
@@ -170,7 +189,7 @@ function Sidebar({ collapsed, mobileOpen, setMobileOpen }) {
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto overflow-x-hidden py-4 space-y-5">
-          {NAV_GROUPS.map((group) => (
+          {visibleGroups.map((group) => (
             <div key={group.label}>
               {!collapsed && (
                 <p className="px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-text-dim mb-1.5">
@@ -224,15 +243,15 @@ function Sidebar({ collapsed, mobileOpen, setMobileOpen }) {
         {/* User Profile */}
         <div className="border-t border-border-main shrink-0 p-2">
           <Link
-            to="/settings"
+            to="/change-password"
             onClick={() => setMobileOpen(false)}
-            title={collapsed ? "Riya Jain — Store Manager" : undefined}
+            title={collapsed ? `${user.name} — ${user.role}` : undefined}
             className={`flex items-center gap-2.5 p-2 rounded-xl hover:bg-bg-hover cursor-pointer transition-colors ${collapsed ? "justify-center" : ""}`}
           >
-            <Avatar name="Riya Jain" size="md" />
+            <Avatar name={user.name} size="md" />
             <div className={`flex-1 min-w-0 overflow-hidden transition-all duration-300 ${collapsed ? "w-0 opacity-0 hidden" : "w-auto opacity-100"}`}>
-              <p className="text-[12px] font-semibold text-text-main truncate whitespace-nowrap">Riya Jain</p>
-              <p className="text-[10px] text-text-dim truncate whitespace-nowrap">Store Manager</p>
+              <p className="text-[12px] font-semibold text-text-main truncate whitespace-nowrap">{user.name}</p>
+              <p className="text-[10px] text-text-dim truncate whitespace-nowrap">{user.role}</p>
             </div>
             {!collapsed && <Icon path={icons.chevronRight} className="w-3.5 h-3.5 text-text-dim shrink-0" />}
           </Link>
@@ -243,7 +262,7 @@ function Sidebar({ collapsed, mobileOpen, setMobileOpen }) {
 }
 
 /* ── Topbar ── */
-function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd }) {
+function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd, user, onLogout }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
@@ -375,13 +394,15 @@ function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd }) {
               ))}
             </div>
             <div className="px-4 py-2.5 border-t border-border-main text-center bg-bg-input/30">
-              <Link
-                to="/settings"
-                onClick={() => setNotifOpen(false)}
-                className="text-[12px] font-medium text-accent hover:underline"
-              >
-                Alert preferences
-              </Link>
+              {ROLE_ACCESS[user.role]?.includes("/settings") && (
+                <Link
+                  to="/settings"
+                  onClick={() => setNotifOpen(false)}
+                  className="text-[12px] font-medium text-accent hover:underline"
+                >
+                  Alert preferences
+                </Link>
+              )}
             </div>
           </div>
         )}
@@ -394,10 +415,10 @@ function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd }) {
           onClick={() => setProfileOpen((o) => !o)}
           className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-xl hover:bg-bg-hover transition-colors cursor-pointer"
         >
-          <Avatar name="Riya Jain" size="md" />
+          <Avatar name={user.name} size="md" />
           <div className="hidden sm:block text-left">
-            <p className="text-[12px] font-semibold text-text-main leading-tight">Riya Jain</p>
-            <p className="text-[10px] text-text-dim">Store Manager</p>
+            <p className="text-[12px] font-semibold text-text-main leading-tight">{user.name}</p>
+            <p className="text-[10px] text-text-dim">{user.role}</p>
           </div>
           <Icon path={icons.chevronDown} className="w-3.5 h-3.5 text-text-dim hidden sm:block" />
         </button>
@@ -407,25 +428,36 @@ function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd }) {
             style={{ animation: "menuIn 0.15s ease" }}
           >
             <div className="px-4 py-3 border-b border-border-main bg-bg-input/30">
-              <p className="text-[13px] font-bold text-text-main">Riya Jain</p>
-              <p className="text-[11px] text-text-dim">riya@nimbusstore.com</p>
+              <p className="text-[13px] font-bold text-text-main">{user.name}</p>
+              <p className="text-[11px] text-text-dim">{user.email}</p>
               <span className="inline-block mt-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-accent-light text-accent border border-accent-border">
-                Store Owner
+                {user.role}
               </span>
             </div>
+            {ROLE_ACCESS[user.role]?.includes("/settings") && (
+              <>
+                <Link
+                  to="/settings"
+                  onClick={() => setProfileOpen(false)}
+                  className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-text-muted hover:text-text-main hover:bg-bg-hover transition-colors"
+                >
+                  <Icon path={icons.eye} className="w-4 h-4" /> Store Profile
+                </Link>
+                <Link
+                  to="/settings"
+                  onClick={() => setProfileOpen(false)}
+                  className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-text-muted hover:text-text-main hover:bg-bg-hover transition-colors"
+                >
+                  <Icon path={icons.settings} className="w-4 h-4" /> Store Settings
+                </Link>
+              </>
+            )}
             <Link
-              to="/settings"
+              to="/change-password"
               onClick={() => setProfileOpen(false)}
               className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-text-muted hover:text-text-main hover:bg-bg-hover transition-colors"
             >
-              <Icon path={icons.eye} className="w-4 h-4" /> Store Profile
-            </Link>
-            <Link
-              to="/settings"
-              onClick={() => setProfileOpen(false)}
-              className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-text-muted hover:text-text-main hover:bg-bg-hover transition-colors"
-            >
-              <Icon path={icons.settings} className="w-4 h-4" /> Store Settings
+              <Icon path={icons.lock} className="w-4 h-4" /> Change Password
             </Link>
             <button
               type="button"
@@ -440,7 +472,10 @@ function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd }) {
             <div className="border-t border-border-main mt-1 pt-1">
               <button
                 type="button"
-                onClick={() => setProfileOpen(false)}
+                onClick={() => {
+                  setProfileOpen(false);
+                  onLogout();
+                }}
                 className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
               >
                 <Icon path={icons.logout} className="w-4 h-4" /> Sign out
@@ -454,12 +489,14 @@ function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd }) {
 }
 
 /* ── Layout ── */
-function Layout() {
+function Layout({ user, onLogout }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const location = useLocation();
   const meta = PAGE_META[location.pathname] || PAGE_META["/"];
+  const allowedPaths = ROLE_ACCESS[user.role] || ROLE_ACCESS.Staff;
+  const landingPath = allowedPaths.includes("/") ? "/" : allowedPaths[0];
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -505,6 +542,7 @@ function Layout() {
         collapsed={collapsed}
         mobileOpen={mobileOpen}
         setMobileOpen={setMobileOpen}
+        user={user}
       />
 
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
@@ -513,16 +551,19 @@ function Layout() {
           setCollapsed={setCollapsed}
           setMobileOpen={setMobileOpen}
           onOpenCmd={() => setCmdOpen(true)}
+          user={user}
+          onLogout={onLogout}
         />
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           <div key={location.pathname} className="max-w-[1440px] mx-auto page-enter">
             <Routes>
-              <Route path="/" element={<Overview />} />
-              <Route path="/users" element={<Users />} />
-              <Route path="/orders" element={<Orders />} />
-              <Route path="/revenue" element={<Revenue />} />
-              <Route path="/reports" element={<Reports />} />
-              <Route path="/settings" element={<Settings />} />
+              <Route path="/" element={allowedPaths.includes("/") ? <Overview /> : <Navigate to={landingPath} replace />} />
+              <Route path="/users" element={allowedPaths.includes("/users") ? <Users /> : <Navigate to={landingPath} replace />} />
+              <Route path="/orders" element={allowedPaths.includes("/orders") ? <Orders /> : <Navigate to={landingPath} replace />} />
+              <Route path="/revenue" element={allowedPaths.includes("/revenue") ? <Revenue /> : <Navigate to={landingPath} replace />} />
+              <Route path="/reports" element={allowedPaths.includes("/reports") ? <Reports /> : <Navigate to={landingPath} replace />} />
+              <Route path="/settings" element={allowedPaths.includes("/settings") ? <Settings user={user} /> : <Navigate to={landingPath} replace />} />
+              <Route path="*" element={<Navigate to={landingPath} replace />} />
             </Routes>
           </div>
         </main>
@@ -531,8 +572,60 @@ function Layout() {
       <CommandPalette
         open={cmdOpen}
         onClose={() => setCmdOpen(false)}
+        user={user}
       />
     </div>
+  );
+}
+
+function AppRoutes() {
+  const [user, setUser] = useState(getSession);
+
+  const login = async (email, password) => {
+    const signedInUser = await authenticate(email, password);
+    saveSession(signedInUser);
+    setUser(signedInUser);
+    return signedInUser;
+  };
+
+  const demoLogin = async (demoUser) => {
+    const signedInUser = await authenticate(demoUser.email, DEMO_PASSWORD);
+    saveSession(signedInUser);
+    setUser(signedInUser);
+    return signedInUser;
+  };
+
+  const logout = () => {
+    clearSession();
+    setUser(null);
+  };
+
+  const register = async (name, email, password) => {
+    const newUser = await registerUser(name, email, password);
+    saveSession(newUser);
+    setUser(newUser);
+    return newUser;
+  };
+
+  const forgotPassword = async (email) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const knownUser = [...DEMO_ACCOUNTS, ...JSON.parse(localStorage.getItem("nimbus-users") || "[]")]
+      .some((account) => account.email === normalizedEmail);
+    if (!knownUser) throw new Error("No account found for that email address.");
+  };
+
+  const resetPassword = async (email, password) => resetUserPassword(email, password);
+  const updatePassword = async (currentPassword, nextPassword) => changeUserPassword(user, currentPassword, nextPassword);
+
+  return (
+    <Routes>
+      <Route path="/login" element={user ? <Navigate to="/" replace /> : <Auth mode="login" onLogin={login} onDemoLogin={demoLogin} />} />
+      <Route path="/register" element={user ? <Navigate to="/" replace /> : <Auth mode="register" onRegister={register} />} />
+      <Route path="/forgot-password" element={user ? <Navigate to="/" replace /> : <Auth mode="forgot" onForgot={forgotPassword} />} />
+      <Route path="/reset-password" element={user ? <Navigate to="/" replace /> : <Auth mode="reset" onReset={resetPassword} />} />
+      <Route path="/change-password" element={user ? <Auth mode="change" user={user} onChangePassword={updatePassword} /> : <Navigate to="/login" replace />} />
+      <Route path="/*" element={user ? <Layout user={user} onLogout={logout} /> : <Navigate to="/login" replace />} />
+    </Routes>
   );
 }
 
@@ -544,7 +637,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Layout />
+      <AppRoutes />
     </BrowserRouter>
   );
 }
