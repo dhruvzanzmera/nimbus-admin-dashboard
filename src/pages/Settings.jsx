@@ -207,12 +207,12 @@ export default function Settings({ user }) {
             <Row label="Login Notifications" desc="Email alert on new admin sign-in">
               <Toggle label="Login Notifications" on={sec.loginAlerts} onChange={(v) => setSec((s) => ({ ...s, loginAlerts: v }))} />
             </Row>
-            <Row label="Change Password" desc="Last changed 3 months ago">
+            <Row label="Profile & Password" desc="Manage your account details and password">
               <Link
-                to="/change-password"
+                to="/profile"
                 className="text-[12px] text-accent border border-accent/30 px-3 py-1.5 rounded-xl hover:bg-accent-light transition-colors"
               >
-                Change Password
+                Profile Settings
               </Link>
             </Row>
           </Section>

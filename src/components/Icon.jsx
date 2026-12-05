@@ -93,6 +93,8 @@ export function StatusBadge({ status }) {
     high:       "text-danger bg-danger/10 border-danger/25",
     medium:     "text-warning bg-warning/10 border-warning/25",
     low:        "text-success bg-success/10 border-success/25",
+    "low stock": "text-warning bg-warning/10 border-warning/25",
+    "out of stock": "text-danger bg-danger/10 border-danger/25",
     resolved:   "text-success bg-success/10 border-success/25",
     open:       "text-info bg-info/10 border-info/25",
     online:     "text-success bg-success/10 border-success/25",

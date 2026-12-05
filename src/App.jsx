@@ -9,6 +9,10 @@ import Orders from "./pages/Orders";
 import Revenue from "./pages/Revenue";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
+import Products from "./pages/Products";
+import Inventory from "./pages/Inventory";
+import TeamAccess from "./pages/TeamAccess";
+import ProfileSettings from "./pages/ProfileSettings";
 import {
   authenticate,
   clearSession,
@@ -30,6 +34,8 @@ const NAV_GROUPS = [
       { to: "/", label: "Overview", icon: icons.grid, badge: null },
       { to: "/users", label: "Customers", icon: icons.users, badge: "12" },
       { to: "/orders", label: "Orders", icon: icons.cart, badge: "5" },
+      { to: "/products", label: "Products", icon: icons.package, badge: null },
+      { to: "/inventory", label: "Inventory", icon: icons.layers, badge: "4" },
       { to: "/revenue", label: "Revenue", icon: icons.chart, badge: null },
     ],
   },
@@ -43,6 +49,7 @@ const NAV_GROUPS = [
     label: "System",
     items: [
       { to: "/settings", label: "Settings", icon: icons.settings, badge: null },
+      { to: "/team", label: "Team & Access", icon: icons.shield, badge: null },
     ],
   },
 ];
@@ -51,10 +58,13 @@ const PAGE_META = {
   "/": { title: "Overview", icon: icons.grid, description: "Monitor store sales, checkout conversion, fulfillment status, and live orders." },
   "/users": { title: "Customers", icon: icons.users, description: "Manage shoppers, VIP loyalty tiers, lifetime spend, and order activity." },
   "/orders": { title: "Orders", icon: icons.cart, description: "Review customer orders, payment methods, and shipping fulfillment." },
+  "/products": { title: "Products", icon: icons.package, description: "Manage your product catalog, pricing, and product availability." },
+  "/inventory": { title: "Inventory", icon: icons.layers, description: "Monitor stock levels across locations and review items that need replenishment." },
   "/revenue": { title: "Revenue", icon: icons.chart, description: "Analyze gross sales, net margins, category performance, and repeat buyer cohorts." },
   "/reports": { title: "Reports", icon: icons.file, description: "Browse inventory, tax, shipping, and store conversion reports." },
   "/settings": { title: "Settings", icon: icons.settings, description: "Configure storefront details, checkout notifications, payouts, and webhooks." },
-  "/change-password": { title: "Change Password", icon: icons.lock, description: "Update your Nimbus account password." },
+  "/team": { title: "Team & Access", icon: icons.shield, description: "Review which store pages each role can access." },
+  "/profile": { title: "Profile Settings", icon: icons.users, description: "View your Nimbus account details and update your password." },
 };
 
 const INITIAL_NOTIFICATIONS = [
@@ -74,9 +84,13 @@ function CommandPalette({ open, onClose, user }) {
       { to: "/", group: "Storefront", label: "Store Overview", hint: "G O", icon: icons.grid, action: () => navigate("/") },
       { to: "/users", group: "Storefront", label: "Customer Directory", hint: "G C", icon: icons.users, action: () => navigate("/users") },
       { to: "/orders", group: "Storefront", label: "Orders & Fulfillment", hint: "G D", icon: icons.cart, action: () => navigate("/orders") },
+      { to: "/products", group: "Storefront", label: "Product Catalog", hint: "G P", icon: icons.package, action: () => navigate("/products") },
+      { to: "/inventory", group: "Storefront", label: "Inventory", hint: "G I", icon: icons.layers, action: () => navigate("/inventory") },
       { to: "/revenue", group: "Storefront", label: "Revenue & Cohorts", hint: "G R", icon: icons.chart, action: () => navigate("/revenue") },
-      { to: "/reports", group: "Analytics", label: "Store Reports", hint: "G P", icon: icons.file, action: () => navigate("/reports") },
+      { to: "/reports", group: "Analytics", label: "Store Reports", hint: "G A", icon: icons.file, action: () => navigate("/reports") },
       { to: "/settings", group: "System", label: "Store Settings", hint: "G S", icon: icons.settings, action: () => navigate("/settings") },
+      { to: "/team", group: "System", label: "Team & Access", hint: "G T", icon: icons.shield, action: () => navigate("/team") },
+      { to: "/profile", group: "Account", label: "Profile Settings", hint: "G F", icon: icons.users, action: () => navigate("/profile") },
     ].filter((command) => (ROLE_ACCESS[user.role] || ROLE_ACCESS.Staff).includes(command.to)),
     [navigate, user.role]
   );
@@ -243,7 +257,7 @@ function Sidebar({ collapsed, mobileOpen, setMobileOpen, user }) {
         {/* User Profile */}
         <div className="border-t border-border-main shrink-0 p-2">
           <Link
-            to="/change-password"
+            to="/profile"
             onClick={() => setMobileOpen(false)}
             title={collapsed ? `${user.name} — ${user.role}` : undefined}
             className={`flex items-center gap-2.5 p-2 rounded-xl hover:bg-bg-hover cursor-pointer transition-colors ${collapsed ? "justify-center" : ""}`}
@@ -263,24 +277,18 @@ function Sidebar({ collapsed, mobileOpen, setMobileOpen, user }) {
 
 /* ── Topbar ── */
 function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd, user, onLogout }) {
-  const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
-  const profileRef = useRef(null);
   const notifRef = useRef(null);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   useEffect(() => {
     const handler = (e) => {
-      if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false);
       if (notifRef.current && !notifRef.current.contains(e.target)) setNotifOpen(false);
     };
     const onEsc = (e) => {
-      if (e.key === "Escape") {
-        setProfileOpen(false);
-        setNotifOpen(false);
-      }
+      if (e.key === "Escape") setNotifOpen(false);
     };
     document.addEventListener("mousedown", handler);
     document.addEventListener("keydown", onEsc);
@@ -409,87 +417,33 @@ function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd, user, onLog
       </div>
 
       {/* Profile */}
-      <div className="relative" ref={profileRef}>
-        <button
-          type="button"
-          onClick={() => setProfileOpen((o) => !o)}
-          className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-xl hover:bg-bg-hover transition-colors cursor-pointer"
-        >
+      <Link
+        to="/profile"
+        title="Profile Settings"
+        className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-xl hover:bg-bg-hover transition-colors"
+      >
           <Avatar name={user.name} size="md" />
           <div className="hidden sm:block text-left">
             <p className="text-[12px] font-semibold text-text-main leading-tight">{user.name}</p>
             <p className="text-[10px] text-text-dim">{user.role}</p>
           </div>
-          <Icon path={icons.chevronDown} className="w-3.5 h-3.5 text-text-dim hidden sm:block" />
-        </button>
-        {profileOpen && (
-          <div
-            className="absolute right-0 top-full mt-2 w-56 surface-card rounded-2xl shadow-2xl z-30 py-1.5 overflow-hidden"
-            style={{ animation: "menuIn 0.15s ease" }}
-          >
-            <div className="px-4 py-3 border-b border-border-main bg-bg-input/30">
-              <p className="text-[13px] font-bold text-text-main">{user.name}</p>
-              <p className="text-[11px] text-text-dim">{user.email}</p>
-              <span className="inline-block mt-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-accent-light text-accent border border-accent-border">
-                {user.role}
-              </span>
-            </div>
-            {ROLE_ACCESS[user.role]?.includes("/settings") && (
-              <>
-                <Link
-                  to="/settings"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-text-muted hover:text-text-main hover:bg-bg-hover transition-colors"
-                >
-                  <Icon path={icons.eye} className="w-4 h-4" /> Store Profile
-                </Link>
-                <Link
-                  to="/settings"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-text-muted hover:text-text-main hover:bg-bg-hover transition-colors"
-                >
-                  <Icon path={icons.settings} className="w-4 h-4" /> Store Settings
-                </Link>
-              </>
-            )}
-            <Link
-              to="/change-password"
-              onClick={() => setProfileOpen(false)}
-              className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-text-muted hover:text-text-main hover:bg-bg-hover transition-colors"
-            >
-              <Icon path={icons.lock} className="w-4 h-4" /> Change Password
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setProfileOpen(false);
-                onOpenCmd();
-              }}
-              className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-text-muted hover:text-text-main hover:bg-bg-hover transition-colors cursor-pointer"
-            >
-              <Icon path={icons.command} className="w-4 h-4" /> Command Palette
-            </button>
-            <div className="border-t border-border-main mt-1 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setProfileOpen(false);
-                  onLogout();
-                }}
-                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
-              >
-                <Icon path={icons.logout} className="w-4 h-4" /> Sign out
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
+      </Link>
+      <button
+        type="button"
+        onClick={onLogout}
+        aria-label="Sign out"
+        title="Sign out"
+        className="inline-flex items-center gap-2 rounded-xl px-2.5 py-2 text-[12px] font-medium text-text-muted hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+      >
+        <Icon path={icons.logout} className="w-4 h-4" />
+        <span className="hidden sm:inline">Sign out</span>
+      </button>
     </header>
   );
 }
 
 /* ── Layout ── */
-function Layout({ user, onLogout }) {
+function Layout({ user, onLogout, onChangePassword }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -560,9 +514,14 @@ function Layout({ user, onLogout }) {
               <Route path="/" element={allowedPaths.includes("/") ? <Overview /> : <Navigate to={landingPath} replace />} />
               <Route path="/users" element={allowedPaths.includes("/users") ? <Users /> : <Navigate to={landingPath} replace />} />
               <Route path="/orders" element={allowedPaths.includes("/orders") ? <Orders /> : <Navigate to={landingPath} replace />} />
+              <Route path="/products" element={allowedPaths.includes("/products") ? <Products /> : <Navigate to={landingPath} replace />} />
+              <Route path="/inventory" element={allowedPaths.includes("/inventory") ? <Inventory /> : <Navigate to={landingPath} replace />} />
               <Route path="/revenue" element={allowedPaths.includes("/revenue") ? <Revenue /> : <Navigate to={landingPath} replace />} />
               <Route path="/reports" element={allowedPaths.includes("/reports") ? <Reports /> : <Navigate to={landingPath} replace />} />
               <Route path="/settings" element={allowedPaths.includes("/settings") ? <Settings user={user} /> : <Navigate to={landingPath} replace />} />
+              <Route path="/team" element={allowedPaths.includes("/team") ? <TeamAccess /> : <Navigate to={landingPath} replace />} />
+              <Route path="/profile" element={allowedPaths.includes("/profile") ? <ProfileSettings user={user} onChangePassword={onChangePassword} /> : <Navigate to={landingPath} replace />} />
+              <Route path="/change-password" element={<Navigate to="/profile" replace />} />
               <Route path="*" element={<Navigate to={landingPath} replace />} />
             </Routes>
           </div>
@@ -623,8 +582,7 @@ function AppRoutes() {
       <Route path="/register" element={user ? <Navigate to="/" replace /> : <Auth mode="register" onRegister={register} />} />
       <Route path="/forgot-password" element={user ? <Navigate to="/" replace /> : <Auth mode="forgot" onForgot={forgotPassword} />} />
       <Route path="/reset-password" element={user ? <Navigate to="/" replace /> : <Auth mode="reset" onReset={resetPassword} />} />
-      <Route path="/change-password" element={user ? <Auth mode="change" user={user} onChangePassword={updatePassword} /> : <Navigate to="/login" replace />} />
-      <Route path="/*" element={user ? <Layout user={user} onLogout={logout} /> : <Navigate to="/login" replace />} />
+      <Route path="/*" element={user ? <Layout user={user} onLogout={logout} onChangePassword={updatePassword} /> : <Navigate to="/login" replace />} />
     </Routes>
   );
 }

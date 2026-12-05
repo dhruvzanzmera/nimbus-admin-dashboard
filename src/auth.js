@@ -11,11 +11,24 @@ export const DEMO_ACCOUNTS = [
 ];
 
 export const ROLE_ACCESS = {
-  "Super Admin": ["/", "/users", "/orders", "/revenue", "/reports", "/settings"],
-  Admin: ["/", "/users", "/orders", "/revenue", "/reports"],
-  Manager: ["/", "/users", "/orders", "/reports"],
-  Staff: ["/", "/orders"],
+  "Super Admin": ["/", "/users", "/orders", "/products", "/inventory", "/revenue", "/reports", "/settings", "/team", "/profile"],
+  Admin: ["/", "/users", "/orders", "/products", "/inventory", "/revenue", "/reports", "/profile"],
+  Manager: ["/", "/users", "/orders", "/products", "/inventory", "/reports", "/profile"],
+  Staff: ["/", "/orders", "/inventory", "/profile"],
 };
+
+export const ACCESS_PAGES = [
+  { path: "/", label: "Overview" },
+  { path: "/users", label: "Customers" },
+  { path: "/orders", label: "Orders" },
+  { path: "/products", label: "Products" },
+  { path: "/inventory", label: "Inventory" },
+  { path: "/revenue", label: "Revenue" },
+  { path: "/reports", label: "Reports" },
+  { path: "/settings", label: "Settings" },
+  { path: "/team", label: "Team & Access" },
+  { path: "/profile", label: "Profile Settings" },
+];
 
 function readStoredUsers() {
   return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
