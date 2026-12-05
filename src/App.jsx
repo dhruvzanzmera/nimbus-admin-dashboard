@@ -160,6 +160,70 @@ function CommandPalette({ open, onClose, user }) {
   );
 }
 
+function AccountMenu({ user, onLogout, children }) {
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handlePointerDown = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) setOpen(false);
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  return (
+    <div ref={menuRef} className="relative">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Account options for ${user.name}`}
+        title="Account options"
+        onClick={() => setOpen((isOpen) => !isOpen)}
+        className="flex items-center gap-2.5 rounded-xl hover:bg-bg-hover transition-colors cursor-pointer w-auto p-1 pr-2"
+      >
+        {children}
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 top-full mt-2 z-50 w-52 surface-card rounded-xl shadow-2xl border border-border-card p-1"
+        >
+          <Link
+            to="/profile"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] text-text-muted hover:text-text-main hover:bg-bg-hover transition-colors"
+          >
+            <Icon path={icons.users} className="w-4 h-4" />
+            Profile
+          </Link>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onLogout();
+            }}
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+          >
+            <Icon path={icons.logout} className="w-4 h-4" />
+            Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ── Sidebar ── */
 function Sidebar({ collapsed, mobileOpen, setMobileOpen, user }) {
   const allowedPaths = ROLE_ACCESS[user.role] || ROLE_ACCESS.Staff;
@@ -254,22 +318,6 @@ function Sidebar({ collapsed, mobileOpen, setMobileOpen, user }) {
           ))}
         </nav>
 
-        {/* User Profile */}
-        <div className="border-t border-border-main shrink-0 p-2">
-          <Link
-            to="/profile"
-            onClick={() => setMobileOpen(false)}
-            title={collapsed ? `${user.name} — ${user.role}` : undefined}
-            className={`flex items-center gap-2.5 p-2 rounded-xl hover:bg-bg-hover cursor-pointer transition-colors ${collapsed ? "justify-center" : ""}`}
-          >
-            <Avatar name={user.name} size="md" />
-            <div className={`flex-1 min-w-0 overflow-hidden transition-all duration-300 ${collapsed ? "w-0 opacity-0 hidden" : "w-auto opacity-100"}`}>
-              <p className="text-[12px] font-semibold text-text-main truncate whitespace-nowrap">{user.name}</p>
-              <p className="text-[10px] text-text-dim truncate whitespace-nowrap">{user.role}</p>
-            </div>
-            {!collapsed && <Icon path={icons.chevronRight} className="w-3.5 h-3.5 text-text-dim shrink-0" />}
-          </Link>
-        </div>
       </aside>
     </>
   );
@@ -417,27 +465,13 @@ function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd, user, onLog
       </div>
 
       {/* Profile */}
-      <Link
-        to="/profile"
-        title="Profile Settings"
-        className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-xl hover:bg-bg-hover transition-colors"
-      >
+      <AccountMenu user={user} onLogout={onLogout}>
           <Avatar name={user.name} size="md" />
           <div className="hidden sm:block text-left">
             <p className="text-[12px] font-semibold text-text-main leading-tight">{user.name}</p>
             <p className="text-[10px] text-text-dim">{user.role}</p>
           </div>
-      </Link>
-      <button
-        type="button"
-        onClick={onLogout}
-        aria-label="Sign out"
-        title="Sign out"
-        className="inline-flex items-center gap-2 rounded-xl px-2.5 py-2 text-[12px] font-medium text-text-muted hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
-      >
-        <Icon path={icons.logout} className="w-4 h-4" />
-        <span className="hidden sm:inline">Sign out</span>
-      </button>
+      </AccountMenu>
     </header>
   );
 }
