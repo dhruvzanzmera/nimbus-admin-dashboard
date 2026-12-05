@@ -532,7 +532,7 @@ export function DataTable({
     onExport?.(exportData.length);
   };
 
-  const toolbar = (
+  const searchAndFilters = (
     <>
       {onSearchChange !== undefined && (
         <SearchInput
@@ -542,11 +542,16 @@ export function DataTable({
             setPage(1);
           }}
           placeholder={searchPlaceholder}
-          className="w-full sm:w-44"
+          className="w-full sm:w-64 shrink-0"
         />
       )}
       {filters}
       {toolbarExtra}
+    </>
+  );
+
+  const tableActions = (
+    <>
       {enableColumnVisibility && (
         <ColumnToggleMenu
           columns={columns}
@@ -585,7 +590,6 @@ export function DataTable({
       subtitle={subtitle}
       icon={icon}
       badge={badge}
-      actions={toolbar}
       padding="none"
       className={className}
       footer={
@@ -604,6 +608,15 @@ export function DataTable({
         )
       }
     >
+      <div className="flex flex-col gap-3 border-b border-border-main px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          {searchAndFilters}
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
+          {tableActions}
+        </div>
+      </div>
+
       {/* Contextual Bulk Selection Strip */}
       {selectable && selected.length > 0 && (
         <div className="flex items-center justify-between gap-3 px-5 py-2.5 bg-bg-input border-b border-border-main text-[12px]">

@@ -1,6 +1,7 @@
 import { useState, useId } from "react";
 import { Card } from "./Card";
 import { Icon, icons } from "./Icon";
+import { SearchInput } from "./UI";
 
 /* ── Helpers ── */
 function buildSmoothPath(points) {
@@ -907,7 +908,11 @@ export function RetentionCohortCard({
   cohorts = [],
 }) {
   const [hoveredCell, setHoveredCell] = useState(null);
+  const [query, setQuery] = useState("");
   const periods = ["M0", "M1", "M2", "M3", "M4", "M5"];
+  const filteredCohorts = cohorts.filter((row) =>
+    row.month.toLowerCase().includes(query.trim().toLowerCase())
+  );
 
   return (
     <Card
@@ -919,6 +924,18 @@ export function RetentionCohortCard({
       className="h-full flex flex-col"
       bodyClassName="flex-1 flex flex-col justify-between gap-4"
     >
+      <div className="flex justify-end">
+        <SearchInput
+          value={query}
+          onChange={(value) => {
+            setQuery(value);
+            setHoveredCell(null);
+          }}
+          placeholder="Search cohorts…"
+          ariaLabel="Search cohorts"
+          className="w-full sm:w-48"
+        />
+      </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left border-separate border-spacing-1.5">
           <thead>
@@ -940,7 +957,13 @@ export function RetentionCohortCard({
             </tr>
           </thead>
           <tbody>
-            {cohorts.map((row) => (
+            {filteredCohorts.length === 0 ? (
+              <tr>
+                <td colSpan={2 + periods.length} className="py-8 text-center text-[12px] text-text-dim">
+                  {query ? `No cohorts match "${query}"` : "No cohort data available."}
+                </td>
+              </tr>
+            ) : filteredCohorts.map((row) => (
               <tr key={row.month}>
                 <td className="text-[12px] font-semibold text-text-main whitespace-nowrap pr-2">
                   {row.month}

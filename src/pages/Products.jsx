@@ -1,6 +1,8 @@
+import { useMemo, useState } from "react";
 import { Icon, icons, StatusBadge } from "../components/Icon";
 import { MetricCard } from "../components/Card";
 import { PageHeader } from "../components/UI";
+import { DataTable } from "../components/DataTable";
 
 const PRODUCTS = [
   { sku: "NB-EL-1042", name: "Nimbus Wireless Headphones", category: "Electronics", price: 129, stock: 84, status: "active" },
@@ -11,8 +13,44 @@ const PRODUCTS = [
 ];
 
 export default function Products() {
+  const [query, setQuery] = useState("");
   const activeCount = PRODUCTS.filter((product) => product.status === "active").length;
   const lowStockCount = PRODUCTS.filter((product) => product.status === "low stock").length;
+  const filteredProducts = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    if (!search) return PRODUCTS;
+    return PRODUCTS.filter((product) =>
+      [product.sku, product.name, product.category, product.status]
+        .some((value) => value.toLowerCase().includes(search))
+    );
+  }, [query]);
+  const columns = [
+    {
+      key: "name",
+      label: "Product",
+      render: (product) => (
+        <div>
+          <p className="text-[12.5px] font-semibold text-text-main">{product.name}</p>
+          <p className="text-[10.5px] text-text-dim font-mono mt-0.5">{product.sku}</p>
+        </div>
+      ),
+    },
+    { key: "category", label: "Category" },
+    {
+      key: "price",
+      label: "Price",
+      align: "right",
+      sortValue: (product) => product.price,
+      render: (product) => `$${product.price.toFixed(2)}`,
+      cellClassName: "font-mono",
+    },
+    { key: "stock", label: "Stock", align: "right", cellClassName: "font-mono" },
+    {
+      key: "status",
+      label: "Status",
+      render: (product) => <StatusBadge status={product.status} />,
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -30,46 +68,24 @@ export default function Products() {
         <MetricCard label="Out of Stock" value={PRODUCTS.filter((product) => product.stock === 0).length} sub="currently unavailable" icon={icons.xCircle} accent="var(--chart-5)" />
       </div>
 
-      <section className="surface-card overflow-hidden rounded-2xl border border-border-card">
-        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-border-main">
-          <div>
-            <h2 className="text-[13.5px] font-semibold text-text-main">Product catalog</h2>
-            <p className="text-[11.5px] text-text-sub mt-0.5">Sample catalog data for the current store.</p>
-          </div>
-          <span className="text-[11px] text-text-dim">Updated today</span>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-bg-input/60">
-              <tr className="text-[10px] uppercase tracking-wider text-text-dim">
-                <th className="px-5 py-3 font-semibold">Product</th>
-                <th className="px-5 py-3 font-semibold">Category</th>
-                <th className="px-5 py-3 font-semibold text-right">Price</th>
-                <th className="px-5 py-3 font-semibold text-right">Stock</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border-main/60">
-              {PRODUCTS.map((product) => (
-                <tr key={product.sku} className="hover:bg-bg-hover/50">
-                  <td className="px-5 py-3.5">
-                    <p className="text-[12.5px] font-semibold text-text-main">{product.name}</p>
-                    <p className="text-[10.5px] text-text-dim font-mono mt-0.5">{product.sku}</p>
-                  </td>
-                  <td className="px-5 py-3.5 text-[12px] text-text-sub">{product.category}</td>
-                  <td className="px-5 py-3.5 text-right text-[12px] font-mono text-text-main">${product.price.toFixed(2)}</td>
-                  <td className="px-5 py-3.5 text-right text-[12px] font-mono text-text-main">{product.stock}</td>
-                  <td className="px-5 py-3.5"><StatusBadge status={product.status} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="px-5 py-3 border-t border-border-main flex items-center gap-2 text-[11px] text-text-dim">
-          <Icon path={icons.info} className="w-3.5 h-3.5 shrink-0" />
-          This catalog is demo data; product edits are not persisted.
-        </div>
-      </section>
+      <DataTable
+        title="Product catalog"
+        subtitle="Sample catalog data for the current store."
+        icon={icons.package}
+        badge={`${filteredProducts.length} products`}
+        columns={columns}
+        data={filteredProducts}
+        rowKey={(product) => product.sku}
+        searchQuery={query}
+        onSearchChange={setQuery}
+        searchPlaceholder="Search product, SKU, category…"
+        onResetFilters={() => setQuery("")}
+        exportFilename="nimbus-products.csv"
+      />
+      <p className="flex items-center gap-2 text-[11px] text-text-dim">
+        <Icon path={icons.info} className="w-3.5 h-3.5 shrink-0" />
+        This catalog is demo data; product edits are not persisted.
+      </p>
     </div>
   );
 }

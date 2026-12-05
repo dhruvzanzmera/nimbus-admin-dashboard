@@ -1,6 +1,8 @@
+import { useMemo, useState } from "react";
 import { Icon, icons, StatusBadge } from "../components/Icon";
 import { MetricCard } from "../components/Card";
 import { PageHeader } from "../components/UI";
+import { DataTable } from "../components/DataTable";
 
 const STOCK = [
   { sku: "NB-EL-1042", product: "Nimbus Wireless Headphones", location: "Main Warehouse", onHand: 84, committed: 12, reorderAt: 20 },
@@ -11,8 +13,44 @@ const STOCK = [
 ];
 
 export default function Inventory() {
+  const [query, setQuery] = useState("");
   const lowStock = STOCK.filter((item) => item.onHand <= item.reorderAt).length;
   const totalUnits = STOCK.reduce((total, item) => total + item.onHand, 0);
+  const inventoryRows = useMemo(() => STOCK.map((item) => ({
+    ...item,
+    available: item.onHand - item.committed,
+    status: item.onHand === 0 ? "out of stock" : item.onHand <= item.reorderAt ? "low stock" : "active",
+  })), []);
+  const filteredRows = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    if (!search) return inventoryRows;
+    return inventoryRows.filter((item) =>
+      [item.sku, item.product, item.location, item.status]
+        .some((value) => value.toLowerCase().includes(search))
+    );
+  }, [inventoryRows, query]);
+  const columns = [
+    {
+      key: "product",
+      label: "Product",
+      render: (item) => (
+        <div>
+          <p className="text-[12.5px] font-semibold text-text-main">{item.product}</p>
+          <p className="text-[10.5px] text-text-dim font-mono mt-0.5">{item.sku}</p>
+        </div>
+      ),
+    },
+    { key: "location", label: "Location" },
+    { key: "onHand", label: "On hand", align: "right", cellClassName: "font-mono" },
+    { key: "committed", label: "Committed", align: "right", cellClassName: "font-mono" },
+    { key: "available", label: "Available", align: "right", cellClassName: "font-mono font-semibold" },
+    { key: "reorderAt", label: "Reorder at", align: "right", cellClassName: "font-mono" },
+    {
+      key: "status",
+      label: "Status",
+      render: (item) => <StatusBadge status={item.status} />,
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -30,51 +68,24 @@ export default function Inventory() {
         <MetricCard label="Locations" value="2" sub="Main + East Fulfillment" icon={icons.globe} accent="var(--chart-5)" />
       </div>
 
-      <section className="surface-card overflow-hidden rounded-2xl border border-border-card">
-        <div className="px-5 py-4 border-b border-border-main">
-          <h2 className="text-[13.5px] font-semibold text-text-main">Stock by location</h2>
-          <p className="text-[11.5px] text-text-sub mt-0.5">Available units are on-hand stock minus committed orders.</p>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-bg-input/60">
-              <tr className="text-[10px] uppercase tracking-wider text-text-dim">
-                <th className="px-5 py-3 font-semibold">Product</th>
-                <th className="px-5 py-3 font-semibold">Location</th>
-                <th className="px-5 py-3 font-semibold text-right">On hand</th>
-                <th className="px-5 py-3 font-semibold text-right">Committed</th>
-                <th className="px-5 py-3 font-semibold text-right">Available</th>
-                <th className="px-5 py-3 font-semibold text-right">Reorder at</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border-main/60">
-              {STOCK.map((item) => {
-                const available = item.onHand - item.committed;
-                const status = item.onHand === 0 ? "out of stock" : item.onHand <= item.reorderAt ? "low stock" : "active";
-                return (
-                  <tr key={`${item.sku}-${item.location}`} className="hover:bg-bg-hover/50">
-                    <td className="px-5 py-3.5">
-                      <p className="text-[12.5px] font-semibold text-text-main">{item.product}</p>
-                      <p className="text-[10.5px] text-text-dim font-mono mt-0.5">{item.sku}</p>
-                    </td>
-                    <td className="px-5 py-3.5 text-[12px] text-text-sub">{item.location}</td>
-                    <td className="px-5 py-3.5 text-right text-[12px] font-mono text-text-main">{item.onHand}</td>
-                    <td className="px-5 py-3.5 text-right text-[12px] font-mono text-text-sub">{item.committed}</td>
-                    <td className="px-5 py-3.5 text-right text-[12px] font-mono font-semibold text-text-main">{available}</td>
-                    <td className="px-5 py-3.5 text-right text-[12px] font-mono text-text-sub">{item.reorderAt}</td>
-                    <td className="px-5 py-3.5"><StatusBadge status={status} /></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <div className="px-5 py-3 border-t border-border-main flex items-center gap-2 text-[11px] text-text-dim">
-          <Icon path={icons.info} className="w-3.5 h-3.5 shrink-0" />
-          Demo stock data only; inventory movements are not persisted.
-        </div>
-      </section>
+      <DataTable
+        title="Stock by location"
+        subtitle="Available units are on-hand stock minus committed orders."
+        icon={icons.layers}
+        badge={`${filteredRows.length} stock records`}
+        columns={columns}
+        data={filteredRows}
+        rowKey={(item) => `${item.sku}-${item.location}`}
+        searchQuery={query}
+        onSearchChange={setQuery}
+        searchPlaceholder="Search product, SKU, location…"
+        onResetFilters={() => setQuery("")}
+        exportFilename="nimbus-inventory.csv"
+      />
+      <p className="flex items-center gap-2 text-[11px] text-text-dim">
+        <Icon path={icons.info} className="w-3.5 h-3.5 shrink-0" />
+        Demo stock data only; inventory movements are not persisted.
+      </p>
     </div>
   );
 }
