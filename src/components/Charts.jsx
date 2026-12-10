@@ -114,9 +114,9 @@ export function AnalyticsComboChart({
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap">
           {[
-            { key: "primary", label: primaryLabel, color: "var(--chart-1)", kind: "line" },
-            { key: "target", label: targetLabel, color: "var(--chart-4)", kind: "dashed" },
-            { key: "secondary", label: secondaryLabel, color: "var(--chart-2)", kind: "bar" },
+            { key: "primary", label: primaryLabel, color: "#4F46E5", kind: "line" },
+            { key: "target", label: targetLabel, color: "#94A3B8", kind: "dashed" },
+            { key: "secondary", label: secondaryLabel, color: "#60A5FA", kind: "bar" },
           ].map((item) => {
             const on = visible[item.key];
             return (
@@ -157,12 +157,25 @@ export function AnalyticsComboChart({
       </div>
 
       {/* SVG Canvas */}
-      <div className="relative w-full select-none" onMouseLeave={() => setHoveredIdx(null)}>
+      <div
+        className="relative w-full select-none rounded-2xl border border-indigo-100/80 bg-gradient-to-br from-indigo-50/70 via-white to-sky-50/70 p-2 sm:p-3 shadow-inner"
+        onMouseLeave={() => setHoveredIdx(null)}
+      >
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto overflow-visible">
           <defs>
             <linearGradient id={`combo-area-${uid}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--chart-1)" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="var(--chart-1)" stopOpacity="0" />
+              <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.24" />
+              <stop offset="48%" stopColor="#6366F1" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.015" />
+            </linearGradient>
+            <linearGradient id={`combo-line-${uid}`} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#2563EB" />
+              <stop offset="52%" stopColor="#4F46E5" />
+              <stop offset="100%" stopColor="#8B5CF6" />
+            </linearGradient>
+            <linearGradient id={`combo-bars-${uid}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#60A5FA" stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#818CF8" stopOpacity="0.48" />
             </linearGradient>
           </defs>
 
@@ -204,8 +217,8 @@ export function AnalyticsComboChart({
                   width={barWidth}
                   height={Math.max(4, barH)}
                   rx={5}
-                  fill="var(--chart-4)"
-                  stroke="var(--border-hover)"
+                  fill={`url(#combo-bars-${uid})`}
+                  stroke="#818CF8"
                   strokeOpacity={isHov ? 0.8 : 0.35}
                   strokeWidth="1"
                   opacity={isHov ? 0.9 : 0.6}
@@ -219,7 +232,7 @@ export function AnalyticsComboChart({
             <path
               d={targetPath}
               fill="none"
-              stroke="var(--chart-4)"
+              stroke="#94A3B8"
               strokeWidth="2"
               strokeDasharray="5 5"
               strokeLinecap="round"
@@ -234,8 +247,8 @@ export function AnalyticsComboChart({
               <path
                 d={primaryPath}
                 fill="none"
-                stroke="var(--chart-1)"
-                strokeWidth="2.6"
+                stroke={`url(#combo-line-${uid})`}
+                strokeWidth="3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -279,14 +292,14 @@ export function AnalyticsComboChart({
                     cx={activePt.x}
                     cy={activePt.y}
                     r="9"
-                    fill="var(--chart-1)"
-                    opacity="0.2"
+                    fill="#4F46E5"
+                    opacity="0.14"
                   />
                   <circle
                     cx={activePt.x}
                     cy={activePt.y}
                     r="5.5"
-                    fill="var(--chart-1)"
+                    fill={`url(#combo-line-${uid})`}
                     stroke="var(--bg-card)"
                     strokeWidth="2.5"
                   />
@@ -746,6 +759,7 @@ export function InteractiveDonutCard({
       badge={badge}
       hoverable
       padding="md"
+      className="overview-card"
     >
       <div className="flex items-center gap-5">
         <div className="relative w-[132px] h-[132px] shrink-0">
@@ -845,6 +859,7 @@ export function ConversionFunnelCard({
       badge={badge}
       icon={icons.target}
       padding="md"
+      className="overview-card"
     >
       <div className="space-y-3">
         {stages.map((stage, idx) => {

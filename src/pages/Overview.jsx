@@ -357,7 +357,7 @@ export default function Overview() {
               onChange={setRange}
             />
           }
-          className="xl:col-span-2 flex flex-col"
+          className="overview-card xl:col-span-2 flex flex-col"
           bodyClassName="flex-1 flex flex-col justify-between gap-5"
         >
           <div>
@@ -423,7 +423,7 @@ export default function Overview() {
                 View orders
               </Link>
             }
-            className="flex-1"
+            className="overview-card flex-1"
           >
             <div className="space-y-3.5">
               {ACTIVITY.map((a, i) => {
@@ -481,6 +481,7 @@ export default function Overview() {
         }
         exportFilename="nimbus-store-recent-orders.csv"
         onExport={(count) => show(`Exported ${count} orders to CSV`, "success")}
+        className="overview-card"
       />
 
       {/* Order Detail Modal */}

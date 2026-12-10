@@ -229,9 +229,10 @@ export function MetricCard({
   return (
     <div
       onClick={onClick}
-      className={`bg-bg-card border ${toneBorder} shadow-[var(--shadow-card)] surface-card-interactive rounded-2xl p-5 flex flex-col justify-between gap-3 transition-all duration-200 relative overflow-hidden ${
+      className={`overview-metric-card bg-bg-card border ${toneBorder} shadow-[var(--shadow-card)] surface-card-interactive rounded-2xl p-5 flex flex-col justify-between gap-3 transition-all duration-200 relative overflow-hidden ${
         onClick ? "cursor-pointer hover:-translate-y-0.5" : ""
       } ${className}`}
+      style={{ "--metric-accent": accent }}
     >
       {/* Top row: Icon + Delta / Badge */}
       <div className="flex items-start justify-between gap-2">
@@ -240,8 +241,9 @@ export function MetricCard({
             <div
               className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-border-card"
               style={{
-                background: "var(--bg-input)",
+                background: "color-mix(in srgb, var(--metric-accent) 9%, white)",
                 color: accent,
+                borderColor: "color-mix(in srgb, var(--metric-accent) 22%, white)",
               }}
             >
               <Icon path={icon} className="w-[18px] h-[18px]" />
@@ -275,7 +277,7 @@ export function MetricCard({
       {/* Main Metric */}
       <div>
         {icon && <p className="text-[11.5px] text-text-sub font-medium">{label}</p>}
-        <p className="text-[20px] sm:text-[22px] leading-tight font-bold text-text-main font-display mt-0.5 tabular-nums">
+        <p className="text-[22px] sm:text-[24px] leading-tight font-bold text-text-main font-display mt-1 tabular-nums tracking-tight">
           {value}
         </p>
         {sub && <p className="text-[11px] text-text-dim mt-1">{sub}</p>}
@@ -283,7 +285,7 @@ export function MetricCard({
 
       {/* Optional Sparkline */}
       {spark && spark.length > 1 && (
-        <div className="pt-1">
+        <div className="pt-2 border-t border-slate-100">
           <Sparkline data={spark} color={sparkColor} height={28} />
         </div>
       )}

@@ -131,6 +131,45 @@
   box-shadow: var(--shadow-card-hover);
 }
 
+.overview-card {
+  border-color: #e2e8f0;
+  background: #fff;
+  box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.035);
+  transition: box-shadow 180ms ease, transform 180ms ease, border-color 180ms ease;
+}
+
+.overview-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 14px 30px -14px rgba(15, 23, 42, 0.22), 0 4px 10px rgba(15, 23, 42, 0.045);
+}
+
+.overview-card > div:first-child {
+  background: linear-gradient(110deg, #f8fafc 0%, #fff 78%);
+  border-bottom-color: #edf1f5;
+}
+
+.overview-metric-card {
+  min-height: 210px;
+  border-color: color-mix(in srgb, var(--metric-accent) 18%, #e2e8f0);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--metric-accent) 4%, white), white 58%);
+  box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.035);
+}
+
+.overview-metric-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--metric-accent), color-mix(in srgb, var(--metric-accent) 18%, transparent) 72%, transparent);
+  pointer-events: none;
+}
+
+.overview-metric-card:hover {
+  border-color: color-mix(in srgb, var(--metric-accent) 34%, #cbd5e1);
+  box-shadow: 0 14px 30px -14px rgba(15, 23, 42, 0.22), 0 4px 10px rgba(15, 23, 42, 0.045);
+  transform: translateY(-2px);
+}
+
 .font-display {
   font-family: var(--font-family-display);
   letter-spacing: -0.02em;
