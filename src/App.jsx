@@ -243,38 +243,38 @@ function Sidebar({ collapsed, mobileOpen, setMobileOpen, user }) {
       <aside
         className={`
           fixed lg:relative z-40 h-screen flex flex-col
-          bg-bg-sidebar border-r border-border-main
+          bg-white border-r border-border-main shadow-[4px_0_24px_rgba(15,23,42,0.025)]
           transition-all duration-300 ease-in-out shrink-0
-          ${collapsed ? "w-[70px]" : "w-[232px]"}
+          ${collapsed ? "w-[72px]" : "w-[248px]"}
           ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         `}
       >
         {/* Logo */}
-        <div className={`flex items-center h-14 border-b border-border-main shrink-0 transition-all duration-300 ${collapsed ? "px-2 justify-center" : "px-4 gap-2.5"}`}>
-          <div className="w-8 h-8 rounded-xl bg-accent flex items-center justify-center shrink-0 shadow-xs ring-1 ring-white/15">
-            <span className="text-white font-extrabold text-[13px] font-display tracking-tight">N</span>
+        <div className={`flex items-center h-16 border-b border-border-main/70 shrink-0 transition-all duration-300 ${collapsed ? "px-2 justify-center" : "px-5 gap-3"}`}>
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-800 to-slate-950 flex items-center justify-center shrink-0 shadow-md shadow-slate-900/15 ring-1 ring-slate-900/10">
+            <span className="text-white font-extrabold text-[14px] font-display tracking-tight">N</span>
           </div>
           <div className={`overflow-hidden transition-all duration-300 ${collapsed ? "w-0 opacity-0 hidden" : "w-auto opacity-100 flex-1 min-w-0"}`}>
             <div className="flex items-center gap-1.5">
-              <span className="font-display font-bold text-[14px] text-text-main whitespace-nowrap">Nimbus</span>
-              <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-bg-hover text-text-muted border border-border-card">
+              <span className="font-display font-bold text-[15px] text-text-main whitespace-nowrap tracking-tight">Nimbus</span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.1em] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
                 Shop
               </span>
             </div>
-            <span className="block text-[10px] text-text-dim font-medium truncate">Commerce Admin</span>
+            <span className="block text-[10px] text-text-dim font-medium tracking-wide truncate">COMMERCE ADMIN</span>
           </div>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto overflow-x-hidden py-4 space-y-5">
+        <nav className="flex-1 overflow-y-auto overflow-x-hidden py-6 space-y-7">
           {visibleGroups.map((group) => (
             <div key={group.label}>
               {!collapsed && (
-                <p className="px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-text-dim mb-1.5">
+                <p className="px-5 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400 mb-2.5">
                   {group.label}
                 </p>
               )}
-              <div className="px-2.5 space-y-0.5">
+              <div className="px-3 space-y-1">
                 {group.items.map((item) => (
                   <NavLink
                     key={item.to}
@@ -283,31 +283,28 @@ function Sidebar({ collapsed, mobileOpen, setMobileOpen, user }) {
                     onClick={() => setMobileOpen(false)}
                     title={collapsed ? item.label : undefined}
                     className={({ isActive }) => `
-                      group relative flex items-center rounded-xl px-3 py-2 transition-all duration-150 cursor-pointer
+                      group relative flex items-center rounded-xl px-3 h-10 transition-all duration-150 cursor-pointer
                       ${collapsed ? "justify-center" : "gap-2.5"}
                       ${isActive
-                        ? "bg-accent-light text-accent shadow-[inset_0_0_0_1px_var(--accent-border)] font-semibold"
-                        : "text-text-muted hover:text-text-main hover:bg-bg-hover/80"
+                        ? "bg-slate-900 text-white shadow-[0_4px_12px_rgba(15,23,42,0.14)] font-semibold"
+                        : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
                       }
                     `}
                   >
                     {({ isActive }) => (
                       <>
-                        {isActive && (
-                          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-accent" />
-                        )}
-                        <Icon path={item.icon} className="w-[17px] h-[17px] shrink-0" />
-                        <span className={`text-[12.5px] font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ${collapsed ? "w-0 opacity-0 hidden" : "w-auto opacity-100"}`}>
+                        <Icon path={item.icon} className={`w-[17px] h-[17px] shrink-0 transition-colors ${isActive ? "text-white" : "text-slate-500 group-hover:text-slate-800"}`} />
+                        <span className={`text-[12.5px] whitespace-nowrap overflow-hidden transition-all duration-300 ${collapsed ? "w-0 opacity-0 hidden" : "w-auto opacity-100"} ${isActive ? "font-semibold" : "font-medium"}`}>
                           {item.label}
                         </span>
                         {item.badge && !collapsed && (
                           <span className={`ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-md min-w-[20px] text-center tabular-nums
-                            ${isActive ? "bg-accent text-accent-foreground" : "bg-bg-hover text-text-sub border border-border-card"}`}>
+                            ${isActive ? "bg-white/15 text-white" : "bg-white text-slate-500 border border-slate-200"}`}>
                             {item.badge}
                           </span>
                         )}
                         {item.badge && collapsed && (
-                          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent" />
+                          <span className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ring-2 ring-white ${isActive ? "bg-emerald-400" : "bg-slate-400"}`} />
                         )}
                       </>
                     )}
@@ -317,14 +314,29 @@ function Sidebar({ collapsed, mobileOpen, setMobileOpen, user }) {
             </div>
           ))}
         </nav>
-
+        <div className={`shrink-0 border-t border-border-main/70 p-3 ${collapsed ? "flex justify-center" : ""}`}>
+          <div
+            className={`flex items-center rounded-xl bg-slate-50 border border-slate-200/80 ${collapsed ? "w-10 h-10 justify-center" : "gap-3 px-3 py-2.5"}`}
+            title={collapsed ? "Nimbus commerce workspace" : undefined}
+          >
+            <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0">
+              <Icon path={icons.globe} className="w-4 h-4 text-slate-600" />
+            </div>
+            {!collapsed && (
+              <div className="min-w-0">
+                <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-[0.12em]">Workspace</p>
+                <p className="text-[11px] text-slate-700 font-semibold truncate">Nimbus Commerce</p>
+              </div>
+            )}
+          </div>
+        </div>
       </aside>
     </>
   );
 }
 
 /* ── Topbar ── */
-function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd, user, onLogout }) {
+function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd, user, onLogout, pageTitle }) {
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
   const notifRef = useRef(null);
@@ -355,7 +367,7 @@ function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd, user, onLog
   };
 
   return (
-    <header className="h-14 shrink-0 border-b border-border-main bg-bg-header backdrop-blur-xl sticky top-0 z-20 flex items-center gap-3 px-4 sm:px-6">
+    <header className="h-16 shrink-0 border-b border-border-main/80 bg-white/90 backdrop-blur-xl sticky top-0 z-20 flex items-center gap-3 px-4 sm:px-6">
       {/* Mobile drawer toggle */}
       <button
         type="button"
@@ -372,20 +384,28 @@ function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd, user, onLog
         onClick={() => setCollapsed((c) => !c)}
         aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        className="hidden lg:flex w-8 h-8 items-center justify-center rounded-xl text-text-muted hover:text-text-main hover:bg-bg-hover border border-transparent hover:border-border-card transition-colors cursor-pointer shrink-0"
+        className="hidden lg:flex w-9 h-9 items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-colors cursor-pointer shrink-0"
       >
         <Icon path={collapsed ? icons.chevronsRight : icons.chevronsLeft} className="w-4 h-4" />
       </button>
+
+      <div className="hidden xl:flex items-center gap-3 pl-1 pr-2">
+        <span className="w-px h-7 bg-slate-200" />
+        <div>
+          <p className="text-[10px] text-slate-400 font-medium leading-none mb-1">Workspace</p>
+          <p className="text-[12px] text-slate-800 font-semibold leading-none">{pageTitle}</p>
+        </div>
+      </div>
 
       {/* Quick Command Palette Trigger */}
       <button
         type="button"
         onClick={onOpenCmd}
-        className="hidden md:flex items-center gap-2.5 w-64 lg:w-72 bg-bg-input/90 border border-border-card hover:border-border-hover rounded-xl px-3 py-1.5 text-[12px] text-text-dim transition-all cursor-pointer"
+        className="hidden md:flex items-center gap-2.5 w-64 lg:w-80 bg-slate-50 hover:bg-white border border-slate-200 hover:border-slate-300 hover:shadow-sm rounded-xl px-3.5 h-10 text-[12px] text-slate-500 transition-all cursor-pointer"
       >
-        <Icon path={icons.search} className="w-3.5 h-3.5 shrink-0" />
+        <Icon path={icons.search} className="w-4 h-4 text-slate-400 shrink-0" />
         <span className="flex-1 text-left truncate">Quick jump or action…</span>
-        <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-bg-card border border-border-card text-text-sub">
+        <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-slate-500 shadow-[0_1px_1px_rgba(15,23,42,0.05)]">
           ⌘K
         </kbd>
       </button>
@@ -408,11 +428,11 @@ function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd, user, onLog
           type="button"
           aria-label="Notifications"
           onClick={() => setNotifOpen((o) => !o)}
-          className="relative w-9 h-9 flex items-center justify-center rounded-xl text-text-muted hover:text-text-main hover:bg-bg-hover transition-colors cursor-pointer"
+          className="relative w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-colors cursor-pointer"
         >
           <Icon path={icons.bell} className="w-[18px] h-[18px]" />
           {unreadCount > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center leading-none tabular-nums ring-2 ring-bg-sidebar">
+            <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center leading-none tabular-nums ring-2 ring-white">
               {unreadCount}
             </span>
           )}
@@ -466,7 +486,9 @@ function Topbar({ collapsed, setCollapsed, setMobileOpen, onOpenCmd, user, onLog
 
       {/* Profile */}
       <AccountMenu user={user} onLogout={onLogout}>
-          <Avatar name={user.name} size="md" />
+          <span className="rounded-full ring-2 ring-white shadow-sm">
+            <Avatar name={user.name} size="md" />
+          </span>
           <div className="hidden sm:block text-left">
             <p className="text-[12px] font-semibold text-text-main leading-tight">{user.name}</p>
             <p className="text-[10px] text-text-dim">{user.role}</p>
@@ -541,6 +563,7 @@ function Layout({ user, onLogout, onChangePassword }) {
           onOpenCmd={() => setCmdOpen(true)}
           user={user}
           onLogout={onLogout}
+          pageTitle={meta.title}
         />
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           <div key={location.pathname} className="max-w-[1440px] mx-auto page-enter">
