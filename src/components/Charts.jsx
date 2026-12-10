@@ -349,10 +349,11 @@ export function AnalyticsComboChart({
         {/* Floating Glassmorphic Tooltip */}
         {activeDatum && activePt && (
           <div
-            className="pointer-events-none absolute top-2 z-20 min-w-[172px] rounded-xl border border-border-main bg-bg-card/95 backdrop-blur-md px-3.5 py-2.5 text-[12px]"
+            className="pointer-events-none absolute z-20 w-[220px] rounded-xl border border-border-main bg-bg-card/95 backdrop-blur-md px-3.5 py-2.5 text-[12px]"
             style={{
               boxShadow: "var(--shadow-tooltip)",
-              left: `clamp(8px, calc(${(activePt.x / W) * 100}% - 86px), calc(100% - 184px))`,
+              left: `clamp(8px, calc(${(activePt.x / W) * 100}% - 110px), calc(100% - 228px))`,
+              top: `clamp(8px, calc(${(activePt.y / H) * 100}% - 82px), calc(100% - 100px))`,
             }}
           >
             <div className="flex items-center justify-between gap-3 pb-1.5 mb-1.5 border-b border-border-main">

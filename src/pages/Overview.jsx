@@ -377,6 +377,7 @@ export default function Overview() {
               primaryLabel="Sales"
               targetLabel="Goal"
               secondaryLabel="Orders"
+              height={350}
             />
           </div>
 
